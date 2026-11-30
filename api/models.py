@@ -1,3 +1,5 @@
+import decimal
+
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 
@@ -298,7 +300,8 @@ class Job(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def save(self, *args, **kwargs):
-        if self.price:
+        # Use "is not None" so a price of 0 still syncs the snapshots the website reads.
+        if self.price is not None:
             try:
                 price_val = float(self.price)
                 vat_val = round(price_val - (price_val / 1.07), 2)
