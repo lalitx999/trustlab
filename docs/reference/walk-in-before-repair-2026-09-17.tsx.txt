@@ -1,0 +1,937 @@
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { api, API_BASE_URL } from '@/lib/api';
+import { 
+  UserPlus, Search, Check, CreditCard, Banknote, QrCode, 
+  Printer, Loader2, Sparkles, Package, ShieldCheck, ImagePlus, X,
+  ExternalLink, Truck, Building2, AlertCircle, RefreshCw
+} from 'lucide-react';
+
+const resolvePhotoUrl = (p: any): string => {
+  if (!p) return '';
+  let str = '';
+  if (typeof p === 'string') {
+    str = p;
+  } else if (typeof p === 'object' && p !== null) {
+    str = p.url || p.photo_url || p.photo_path || p.photo || p.file || p.path || p.image || '';
+  }
+  if (!str || typeof str !== 'string') return '';
+  if (str.startsWith('data:') || str.startsWith('http://') || str.startsWith('https://')) {
+    return str;
+  }
+  const backendHost = API_BASE_URL.replace(/\/api\/?$/, '');
+  return str.startsWith('/') ? `${backendHost}${str}` : `${backendHost}/${str}`;
+};
+
+const productCategories = [
+  { id: 'BAG',         name: 'Bag (กระเป๋า)' },
+  { id: 'CLOTHES',     name: 'Clothes (เสื้อผ้า)' },
+  { id: 'SHOES',       name: 'Shoes (รองเท้า)' },
+  { id: 'ACCESSORIES', name: 'Accessories (เครื่องประดับ)' },
+  { id: 'WATCH',       name: 'Watch (นาฬิกา)' }
+];
+
+const brandsByCategory: Record<string, string[]> = {
+  BAG: ['Hermes','Chanel','Delvaux','Dior','Miu Miu','Celine','Loewe','Goyard','Bvlgari','Gucci','Prada','Fendi','Balenciaga','YSL','Bottega','Louis Vuitton','Chloe','MCM','Burberry','Moynat'],
+  CLOTHES: ['Louis Vuitton','Gucci','Burberry','Balenciaga','Loewe','Hermes','Chanel','Dior','Prada','Miu Miu','Fendi','Celine','YSL','Max Mara','Canada Goose','Moncler'],
+  SHOES:   ['Louis Vuitton','Gucci','Burberry','Balenciaga','Loewe','Hermes','Chanel','Dior','Prada','Miu Miu','Fendi','Celine','YSL','Max Mara','Canada Goose','Moncler'],
+  ACCESSORIES: ['Harry Winston','Graff','Buccellati','Chaumet','Van Cleef & Arpels','Boucheron','Piaget','Qeelin','Cartier','Bvlgari','Chopard','Tiffany & Co.','Chanel','Hermes','Dior','Louis Vuitton','Gucci'],
+  WATCH: ['Patek Philippe Genève','A. Lange & Söhne','Vacheron Constantin','Roger Dubuis','Audemars Piguet','Richard Mille','Blancpain','Breguet','Rolex','Jaeger-LeCoultre','Girard-Perregaux','Van Cleef & Arpels','Piaget','Glashütte Original','Cartier','Omega','IWC Schaffhausen','Breitling','Hublot','Panerai','Zenith','Chopard','Franck Muller','Longines','Tudor','Chanel','Hermes']
+};
+
+export default function WalkInPage() {
+  const [loading, setLoading] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [phoneSearch, setPhoneSearch] = useState('');
+  const [searchMsg, setSearchMsg] = useState('');
+
+  // Customer Data State
+  const [customerData, setCustomerData] = useState({
+    id: null as number | null,
+    name: '',
+    phone: '',
+    email: '',
+    type: 'General',
+    discountPercent: 0,
+    creditBalance: 0
+  });
+
+  // Product Data State
+  const [productData, setProductData] = useState({
+    category: 'BAG',
+    brand: 'Hermes',
+    customBrand: '',
+    model: '',
+    color: '',
+    serialNumber: '',
+    accessories: '',
+    note: ''
+  });
+
+  // Delivery & Return Shipping State
+  const [deliveryMethod, setDeliveryMethod] = useState<'self_pickup' | 'shipping'>('self_pickup');
+  const [returnAddress, setReturnAddress] = useState({
+    name: '',
+    phone: '',
+    address: '',
+    subdistrict: '',
+    district: '',
+    province: '',
+    postalCode: ''
+  });
+
+  // Service Package & Pricing State
+  const [servicePackage, setServicePackage] = useState<'photo_review' | 'cert_15d' | 'cert_90d'>('cert_15d');
+  const [expressService, setExpressService] = useState(false);
+  const [isVat, setIsVat] = useState(false);
+
+  // Payment & Result State
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'credit' | 'promptpay' | 'credit_balance'>('cash');
+  const [paymentStatus, setPaymentStatus] = useState<'paid' | 'pending'>('paid');
+  const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
+  const [bookingResult, setBookingResult] = useState<any | null>(null);
+
+  // Calculate Base Price
+  const getPackagePrice = () => {
+    if (servicePackage === 'photo_review') return 500;
+    if (servicePackage === 'cert_15d') return 1000;
+    return 3000; // cert_90d
+  };
+
+  const basePrice = getPackagePrice();
+  const expressFee = expressService ? Math.round(basePrice * 0.5) : 0;
+  const shippingFee = deliveryMethod === 'shipping' ? 100 : 0;
+
+  // Apply member discount (Photo review has 0 discount)
+  const discountAmount = servicePackage === 'photo_review' ? 0 : Math.round((basePrice * customerData.discountPercent) / 100);
+  const subtotalAfterDiscount = basePrice - discountAmount + expressFee + shippingFee;
+  
+  const vatAmount = isVat ? Math.round(subtotalAfterDiscount * 0.07) : 0;
+  const grandTotal = subtotalAfterDiscount + vatAmount;
+
+  // Broadcast state to Customer POS Display Window
+  const broadcastSnapshot = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const channel = new BroadcastChannel('trustlab_checkout_v2');
+      const activeBrand = productData.brand === 'Other' ? productData.customBrand : productData.brand;
+      const serviceName = servicePackage === 'photo_review' ? 'Photo Review (ตรวจรูปออนไลน์)' : servicePackage === 'cert_15d' ? 'Cert 15 วัน (ใบรับรอง + แท็ก)' : 'Cert 90 วัน (ใบรับรอง 3 เดือน)';
+      
+      channel.postMessage({
+        type: 'snapshot',
+        value: {
+          version: Date.now(),
+          customerName: customerData.name || 'ลูกค้า Walk-in',
+          brand: activeBrand || 'แบรนด์เนม',
+          model: productData.model || '',
+          serviceName: serviceName,
+          qr: paymentMethod === 'promptpay' ? '/images/promptpay-qr.png' : '',
+          paymentStatus: paymentStatus,
+          quote: {
+            subtotal: subtotalAfterDiscount.toLocaleString(),
+            vat_amount: vatAmount.toLocaleString(),
+            shipping_fee: shippingFee.toLocaleString(),
+            total: grandTotal.toLocaleString()
+          }
+        }
+      });
+      channel.close();
+    } catch (e) {
+      // Ignore broadcast errors in non-supporting browsers
+    }
+  }, [customerData, productData, servicePackage, paymentMethod, paymentStatus, subtotalAfterDiscount, vatAmount, shippingFee, grandTotal]);
+
+  const [loadedBookingId, setLoadedBookingId] = useState<string | null>(null);
+
+  // Auto-load booking data if navigated with ?bookingId=...
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const bId = params.get('bookingId') || params.get('bookingNo') || params.get('id');
+    if (!bId) return;
+
+    const loadBookingData = async () => {
+      try {
+        setLoading(true);
+        // Try getting single booking or list of bookings
+        let booking: any = null;
+        try {
+          const res = await api.get(`bookings/${bId}`);
+          booking = res.data?.data || res.data;
+        } catch (e) {
+          const resList = await api.get('bookings');
+          const list = resList.data?.data || resList.data || [];
+          booking = list.find((b: any) => String(b.id) === String(bId) || String(b.booking_id) === String(bId));
+        }
+
+        if (booking) {
+          setLoadedBookingId(booking.booking_id || String(booking.id));
+          
+          // Set customer data
+          setCustomerData({
+            id: booking.customer_id || null,
+            name: booking.customer_name || '',
+            phone: booking.customer_phone || booking.phone || '',
+            email: booking.customer_email || booking.email || '',
+            type: booking.member_badge || 'General',
+            discountPercent: booking.member_badge === 'Platinum' ? 15 : booking.member_badge === 'Gold' ? 10 : booking.member_badge === 'Silver' ? 5 : 0,
+            creditBalance: 0
+          });
+          setPhoneSearch(booking.customer_phone || booking.phone || '');
+
+          // Map Category & Brand
+          const cat = (booking.category || 'BAG').toUpperCase();
+          const validCat = productCategories.some(c => c.id === cat) ? cat : 'BAG';
+          const brands = brandsByCategory[validCat] || [];
+          const matchedBrand = brands.find(b => b.toLowerCase() === (booking.brand_name || booking.brand || '').toLowerCase());
+
+          setProductData({
+            category: validCat,
+            brand: matchedBrand ? matchedBrand : (booking.brand_name || booking.brand ? 'Other' : 'Hermes'),
+            customBrand: matchedBrand ? '' : (booking.brand_name || booking.brand || ''),
+            model: booking.model || '',
+            color: booking.color || '',
+            serialNumber: booking.serial_number || '',
+            accessories: booking.accessories || '',
+            note: booking.note || ''
+          });
+
+          // Delivery Method & Address
+          if (booking.delivery_method === 'shipping') {
+            setDeliveryMethod('shipping');
+            setReturnAddress({
+              name: booking.return_name || booking.customer_name || '',
+              phone: booking.return_phone || booking.customer_phone || booking.phone || '',
+              address: booking.return_address_detail || booking.address || '',
+              subdistrict: booking.subdistrict || '',
+              district: booking.district || '',
+              province: booking.province || '',
+              postalCode: booking.postal_code || ''
+            });
+          }
+
+          // Service Package
+          const svc = booking.service_code || booking.service_type;
+          if (svc === 'photo_review' || svc === 'cert_15d' || svc === 'cert_90d') {
+            setServicePackage(svc);
+          }
+
+          // Express & VAT
+          if (booking.is_express) setExpressService(true);
+          if (booking.vat_amount && booking.vat_amount > 0) setIsVat(true);
+
+          // Photos — keep resolved URLs for DISPLAY only, don't put in uploadedPhotos
+          // uploadedPhotos only holds NEW base64 images the staff adds during this walk-in
+          const rawPhotos = Array.isArray(booking.photos) && booking.photos.length > 0
+            ? booking.photos
+            : Array.isArray(booking.photos_staff) && booking.photos_staff.length > 0
+            ? booking.photos_staff
+            : [];
+          // Store display-only photo URLs separately (not in uploadedPhotos)
+          const previewUrls = rawPhotos.map(resolvePhotoUrl).filter(Boolean);
+          setUploadedPhotos(previewUrls); // will be filtered to base64 only on submit
+        }
+      } catch (err) {
+        console.error('Failed to auto-load booking data:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadBookingData();
+  }, []);
+
+  useEffect(() => {
+    broadcastSnapshot();
+  }, [broadcastSnapshot]);
+
+  // Phone Lookup Search
+  const handlePhoneSearch = async () => {
+    if (!phoneSearch.trim()) return;
+    setSearching(true);
+    setSearchMsg('');
+    try {
+      const res = await api.get(`customers/search?q=${encodeURIComponent(phoneSearch.trim())}`);
+      const list = res.data?.data || res.data || [];
+      if (Array.isArray(list) && list.length > 0) {
+        const c = list[0];
+        setCustomerData({
+          id: c.id,
+          name: c.full_name || c.name || '',
+          phone: c.phone_number || c.phone || phoneSearch,
+          email: c.email || '',
+          type: c.membership_tier || c.tier || 'General',
+          discountPercent: c.discount_percent || (c.membership_tier === 'Platinum' ? 15 : c.membership_tier === 'Gold' ? 10 : c.membership_tier === 'Silver' ? 5 : 0),
+          creditBalance: c.credit_balance || 0
+        });
+        setSearchMsg(`พบข้อมูลสมาชิก: คุณ ${c.full_name || c.name}`);
+      } else {
+        setCustomerData(prev => ({ ...prev, phone: phoneSearch, id: null, type: 'General', discountPercent: 0 }));
+        setSearchMsg('ไม่พบข้อมูลสมาชิกในระบบ (ตั้งเป็นลูกค้าใหม่)');
+      }
+    } catch (e) {
+      setCustomerData(prev => ({ ...prev, phone: phoneSearch, id: null }));
+      setSearchMsg('ตั้งค่าเบอร์โทรศัพท์เรียบร้อยแล้ว');
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  // Handle Photo Upload
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (reader.result) {
+          setUploadedPhotos(prev => [...prev, reader.result as string]);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  // Submit Walk-in Sale / Booking
+  const handleSubmit = async () => {
+    if (!customerData.name.trim() || !customerData.phone.trim()) {
+      alert('กรุณากรอกชื่อ-นามสกุล และเบอร์โทรศัพท์ลูกค้า');
+      return;
+    }
+    if (servicePackage === 'photo_review' && uploadedPhotos.length === 0) {
+      alert('บริการ Photo Review บังคับแนบรูปภาพสินค้าอย่างน้อย 1 รูป');
+      return;
+    }
+
+    setLoading(true);
+    const activeBrand = productData.brand === 'Other' ? (productData.customBrand.trim() || 'N/A') : productData.brand;
+    const formattedCategory = productData.category.charAt(0).toUpperCase() + productData.category.slice(1).toLowerCase();
+
+    try {
+      // Resolve customer_id from phone if not already set
+      let resolvedCustomerId = customerData.id;
+      if (!resolvedCustomerId && customerData.phone.trim()) {
+        try {
+          const cRes = await api.get(`customers/search?q=${encodeURIComponent(customerData.phone.trim())}`);
+          const cList = cRes?.data?.data || cRes?.data || [];
+          if (Array.isArray(cList) && cList.length > 0) {
+            resolvedCustomerId = cList[0].id;
+          }
+        } catch (_) { /* Ignore — will create new customer */ }
+      }
+
+      // Submit Booking directly (FrontDesk staff skip quote_token verification on backend)
+      const now = new Date();
+      const todayIso = now.toISOString().split('T')[0];
+      const timeSlotIso = now.toTimeString().slice(0, 8);
+      const requestKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000';
+
+      const mappedPaymentMethod = 
+        paymentMethod === 'credit' ? 'credit_card' :
+        paymentMethod === 'credit_balance' ? 'wallet' :
+        paymentMethod;
+
+      const payload = {
+        request_key: requestKey,
+        branch_id: 1,
+        date: todayIso,
+        timeSlot: timeSlotIso,
+        
+        customerName: customerData.name,
+        customer_name: customerData.name,
+        phone: customerData.phone,
+        email: customerData.email,
+        customer_id: resolvedCustomerId || undefined,
+        
+        service_code: servicePackage,
+        service_package: servicePackage,
+        category: formattedCategory,
+        brand: activeBrand,
+        brand_name: activeBrand,
+        model: productData.model.trim() || 'Standard Model',
+        color: productData.color,
+        serial_number: productData.serialNumber,
+        accessories: productData.accessories,
+        note: productData.note,
+        
+        delivery_method: deliveryMethod,
+        return_address_name: returnAddress.name || customerData.name,
+        return_phone: returnAddress.phone || customerData.phone,
+        return_address_detail: returnAddress.address || 'รับคืนที่สาขา',
+        return_subdistrict: returnAddress.subdistrict || 'N/A',
+        return_district: returnAddress.district || 'N/A',
+        return_province: returnAddress.province || 'N/A',
+        return_postal_code: returnAddress.postalCode || '10000',
+
+        is_express: expressService,
+        is_vat: isVat,
+        shipping_fee: shippingFee,
+        payment_method: mappedPaymentMethod,
+        payment_status: paymentStatus,
+        photos: [],
+        photos_staff: []
+      };
+
+      // Only send actual base64 images (not HTTP URLs from previous booking preview)
+      const base64Photos = uploadedPhotos.filter((p: string) => typeof p === 'string' && p.startsWith('data:'));
+      (payload as any).photos = base64Photos;
+      (payload as any).photos_staff = base64Photos;
+
+      const res = await api.post('bookings', payload);
+      const data = res.data?.data || res.data;
+      setBookingResult({
+        bookingId: data.booking_id || data.bookingId || data.id || `TK-${Date.now().toString().slice(-6)}`,
+        status: 'success'
+      });
+    } catch (e: any) {
+      const respData = e?.response?.data;
+      console.error('Booking error full response:', JSON.stringify(respData));
+      const msg =
+        (typeof respData === 'string' ? respData : null) ||
+        respData?.detail ||
+        (Array.isArray(respData) ? respData[0] : null) ||
+        respData?.message ||
+        respData?.error ||
+        e?.message ||
+        'เกิดข้อผิดพลาดในการรับงาน Walk-in';
+      alert(`เกิดข้อผิดพลาด:\n${msg}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetForm = () => {
+    setBookingResult(null);
+    setUploadedPhotos([]);
+    setCustomerData({
+      id: null,
+      name: '',
+      phone: '',
+      email: '',
+      type: 'General',
+      discountPercent: 0,
+      creditBalance: 0
+    });
+    setPhoneSearch('');
+    setProductData({
+      category: 'BAG',
+      brand: 'Hermes',
+      customBrand: '',
+      model: '',
+      color: '',
+      serialNumber: '',
+      accessories: '',
+      note: ''
+    });
+  };
+
+  // Receipt Modal upon success
+  if (bookingResult) {
+    return (
+      <div className="max-w-2xl mx-auto p-8 bg-white border border-neutral-200 rounded-3xl space-y-6 text-center my-10 shadow-sm">
+        <div className="w-16 h-16 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto shadow-md">
+          <Check className="w-10 h-10" />
+        </div>
+        <div>
+          <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">WALK-IN SUCCESS</span>
+          <h2 className="text-2xl font-black uppercase text-neutral-900 mt-2">เปิดบิลรับงานเรียบร้อยแล้ว</h2>
+          <p className="text-xs text-neutral-500 mt-1">รหัสอ้างอิงรายการ (Booking ID): <strong className="font-mono text-black text-sm">{bookingResult.bookingId}</strong></p>
+        </div>
+        <div className="p-5 bg-neutral-50 rounded-2xl text-left text-xs space-y-2.5 border border-neutral-200 font-mono">
+          <div className="flex justify-between border-b pb-2"><span>ลูกค้า:</span><span className="font-bold">{customerData.name} ({customerData.phone})</span></div>
+          <div className="flex justify-between border-b pb-2"><span>สินค้า:</span><span className="font-bold">{productData.brand} - {productData.model || 'N/A'}</span></div>
+          <div className="flex justify-between border-b pb-2"><span>บริการ:</span><span>{servicePackage === 'photo_review' ? 'Photo Review' : servicePackage === 'cert_15d' ? 'Cert 15 วัน' : 'Cert 90 วัน'}</span></div>
+          <div className="flex justify-between border-b pb-2"><span>การส่งคืน:</span><span>{deliveryMethod === 'shipping' ? 'จัดส่งพัสดุ (+100)' : 'มารับเองที่สาขา'}</span></div>
+          <div className="flex justify-between text-sm pt-1"><span>ยอดชำระสุทธิ:</span><span className="font-black text-emerald-700">฿{grandTotal.toLocaleString()}</span></div>
+        </div>
+        <div className="flex gap-3 justify-center pt-2">
+          <button onClick={() => window.print()} className="px-6 py-3 bg-neutral-900 text-white rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-black transition-colors shadow-sm">
+            <Printer className="w-4 h-4" /> พิมพ์ใบเสร็จรับเงิน
+          </button>
+          <button onClick={handleResetForm} className="px-6 py-3 border border-neutral-300 hover:bg-neutral-50 rounded-xl text-xs font-bold transition-colors">
+            <RefreshCw className="w-4 h-4 inline mr-1" /> เปิดบิลรับงานใหม่
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+      {/* Top Header Bar */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-neutral-200 pb-5">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] bg-neutral-900 text-white px-2.5 py-0.5 rounded-md">TRUST LAB</span>
+            <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">/ FRONT DESK POS SYSTEM</span>
+          </div>
+          <h1 className="text-2xl font-black text-neutral-900 tracking-tight uppercase mt-1">เปิดบิลรับงานตรวจสินค้า (Walk-in / New Sale)</h1>
+        </div>
+        
+        <Link 
+          href="/pos-display" 
+          target="_blank" 
+          className="px-4 py-2.5 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-amber-100 transition-all shadow-sm"
+        >
+          <ExternalLink className="w-4 h-4 text-amber-700" />
+          <span>🖥️ เปิดหน้าจอฝั่งลูกค้า (POS Display)</span>
+        </Link>
+      </div>
+
+      {loadedBookingId && (
+        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between text-emerald-900 text-xs font-bold">
+          <div className="flex items-center gap-2">
+            <Check className="w-4 h-4 text-emerald-600" />
+            <span>ดึงข้อมูลอัตโนมัติจากรายการจองคิวออนไลน์ <strong>#{loadedBookingId}</strong> เรียบร้อยแล้ว</span>
+          </div>
+          <button type="button" onClick={() => setLoadedBookingId(null)} className="text-[10px] text-emerald-700 underline font-semibold">
+            ปิดการแจ้งเตือน
+          </button>
+        </div>
+      )}
+
+      {/* 2-Column Split Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        {/* LEFT COLUMN (7 Cols): Customer, Product, Return Shipping */}
+        <div className="lg:col-span-7 space-y-6">
+          
+          {/* Section 1: Customer Search & Info */}
+          <div className="p-6 bg-white border border-neutral-200 rounded-3xl space-y-4 shadow-sm">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="text-sm font-black uppercase text-neutral-900 flex items-center gap-2">
+                <UserPlus className="w-4.5 h-4.5 text-neutral-800" /> 1. ข้อมูลลูกค้า (Customer Info)
+              </h3>
+              {customerData.id && (
+                <span className="text-[11px] font-black uppercase px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
+                  <Sparkles className="w-3 h-3" /> สมาชิก {customerData.type} ({customerData.discountPercent}% ส่วนลด)
+                </span>
+              )}
+            </div>
+
+            {/* Phone Lookup Input */}
+            <div className="space-y-1">
+              <label className="text-[10px] font-black text-neutral-500 uppercase">ค้นหาเบอร์โทรสมาชิก</label>
+              <div className="flex gap-2">
+                <input
+                  type="tel"
+                  value={phoneSearch}
+                  onChange={e => setPhoneSearch(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') handlePhoneSearch(); }}
+                  placeholder="พิมพ์เบอร์โทรศัพท์เพื่อค้นหาสมาชิก..."
+                  className="flex-1 bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-black font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={handlePhoneSearch}
+                  disabled={searching}
+                  className="px-5 py-2.5 bg-neutral-900 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 hover:bg-black transition-colors"
+                >
+                  {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} ค้นหา
+                </button>
+              </div>
+              {searchMsg && (
+                <p className={`text-[11px] font-semibold mt-1.5 ${searchMsg.includes('พบข้อมูล') ? 'text-emerald-600' : 'text-neutral-500'}`}>
+                  {searchMsg}
+                </p>
+              )}
+            </div>
+
+            {/* Customer Inputs */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div className="space-y-1">
+                <label className="text-[10px] font-black text-neutral-500 uppercase">ชื่อ-นามสกุลลูกค้า *</label>
+                <input
+                  type="text"
+                  required
+                  value={customerData.name}
+                  onChange={e => setCustomerData({ ...customerData, name: e.target.value })}
+                  className="w-full bg-white border border-neutral-200 rounded-xl h-11 px-4 text-xs focus:outline-none focus:border-black"
+                  placeholder="เช่น คุณ สมศักดิ์ แสนดี"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[10px] font-black text-neutral-500 uppercase">เบอร์โทรศัพท์ *</label>
+                <input
+                  type="tel"
+                  required
+                  value={customerData.phone}
+                  onChange={e => setCustomerData({ ...customerData, phone: e.target.value })}
+                  className="w-full bg-white border border-neutral-200 rounded-xl h-11 px-4 text-xs focus:outline-none focus:border-black font-mono font-semibold"
+                  placeholder="0812345678"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Section 2: Product Specifications & Photos */}
+          <div className="p-6 bg-white border border-neutral-200 rounded-3xl space-y-4 shadow-sm">
+            <h3 className="text-sm font-black uppercase text-neutral-900 flex items-center gap-2 border-b pb-3">
+              <Package className="w-4.5 h-4.5 text-neutral-800" /> 2. รายละเอียดสินค้า (Product Details)
+            </h3>
+
+            {/* Category Selector */}
+            <div className="space-y-1">
+              <label className="text-[10px] font-black text-neutral-500 uppercase">เลือกประเภทสินค้า (Category)</label>
+              <div className="grid grid-cols-5 gap-2">
+                {productCategories.map(cat => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      const brands = brandsByCategory[cat.id] || [];
+                      setProductData({ ...productData, category: cat.id, brand: brands[0] || 'Other' });
+                    }}
+                    className={`py-2.5 px-1 rounded-xl border text-[11px] font-bold text-center transition-all ${
+                      productData.category === cat.id ? 'bg-neutral-900 text-white border-neutral-900 shadow-sm' : 'bg-neutral-50 border-neutral-200 text-neutral-600 hover:border-neutral-300'
+                    }`}
+                  >
+                    {cat.id}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Brand Dropdown & Model */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-[10px] font-black text-neutral-500 uppercase">แบรนด์สินค้า *</label>
+                <select
+                  value={productData.brand}
+                  onChange={e => setProductData({ ...productData, brand: e.target.value })}
+                  className="w-full bg-white border border-neutral-200 rounded-xl h-11 px-3 text-xs focus:outline-none focus:border-black"
+                >
+                  {(brandsByCategory[productData.category] || []).map(b => (
+                    <option key={b} value={b}>{b}</option>
+                  ))}
+                  <option value="Other">แบรนด์อื่น ๆ (ระบุเอง)</option>
+                </select>
+              </div>
+
+              {productData.brand === 'Other' ? (
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black text-neutral-500 uppercase">ระบุชื่อแบรนด์ *</label>
+                  <input
+                    type="text"
+                    value={productData.customBrand}
+                    onChange={e => setProductData({ ...productData, customBrand: e.target.value })}
+                    className="w-full bg-white border border-neutral-200 rounded-xl h-11 px-4 text-xs focus:outline-none focus:border-black"
+                    placeholder="พิมพ์ชื่อแบรนด์..."
+                  />
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black text-neutral-500 uppercase">รุ่น (Model)</label>
+                  <input
+                    type="text"
+                    value={productData.model}
+                    onChange={e => setProductData({ ...productData, model: e.target.value })}
+                    className="w-full bg-white border border-neutral-200 rounded-xl h-11 px-4 text-xs focus:outline-none focus:border-black"
+                    placeholder="เช่น Birkin 30 / Submariner / Speedy 25"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Color, Serial Number */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-[10px] font-black text-neutral-500 uppercase">สี / วัสดุ (Color & Material)</label>
+                <input
+                  type="text"
+                  value={productData.color}
+                  onChange={e => setProductData({ ...productData, color: e.target.value })}
+                  className="w-full bg-white border border-neutral-200 rounded-xl h-11 px-4 text-xs focus:outline-none focus:border-black"
+                  placeholder="เช่น Black Leather / Epsom Pink"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[10px] font-black text-neutral-500 uppercase">เลขซีเรียล (Serial No. / Stamp Code)</label>
+                <input
+                  type="text"
+                  value={productData.serialNumber}
+                  onChange={e => setProductData({ ...productData, serialNumber: e.target.value })}
+                  className="w-full bg-white border border-neutral-200 rounded-xl h-11 px-4 text-xs focus:outline-none focus:border-black font-mono"
+                  placeholder="เช่น Stamp Z / Serial 12345"
+                />
+              </div>
+            </div>
+
+            {/* Note & Photo Upload */}
+            <div className="space-y-1">
+              <label className="text-[10px] font-black text-neutral-500 uppercase">หมายเหตุเพิ่มเติม / ตำหนิสินค้า</label>
+              <textarea
+                rows={2}
+                value={productData.note}
+                onChange={e => setProductData({ ...productData, note: e.target.value })}
+                className="w-full bg-white border border-neutral-200 rounded-xl p-3 text-xs focus:outline-none focus:border-black resize-none"
+                placeholder="ระบุจุดสังเกต อุปกรณ์ที่ติดมา หรือตำหนิของสินค้า..."
+              />
+            </div>
+
+            {/* Photos Upload Grid */}
+            <div className="space-y-2 pt-2 border-t border-neutral-100">
+              <label className="text-[10px] font-black text-neutral-500 uppercase flex items-center justify-between">
+                <span>รูปภาพสินค้า {servicePackage === 'photo_review' && <strong className="text-red-500">* (จำเป็นสำหรับ Photo Review)</strong>}</span>
+                <span className="text-neutral-400 font-normal">อัปโหลดแล้ว {uploadedPhotos.length} รูป</span>
+              </label>
+              <div className="flex flex-wrap gap-2.5">
+                {uploadedPhotos.map((url, idx) => (
+                  <div key={idx} className="relative w-20 h-20 rounded-xl overflow-hidden border border-neutral-200 group shadow-sm bg-neutral-100">
+                    <img src={resolvePhotoUrl(url)} alt="" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setUploadedPhotos(prev => prev.filter((_, i) => i !== idx))}
+                      className="absolute top-1 right-1 p-1 bg-black/70 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+                <label className="w-20 h-20 border-2 border-dashed border-neutral-300 hover:border-neutral-900 rounded-xl flex flex-col items-center justify-center cursor-pointer transition-colors text-neutral-400 hover:text-neutral-900 bg-neutral-50">
+                  <ImagePlus className="w-5 h-5" />
+                  <span className="text-[9px] font-bold mt-1">+เพิ่มรูป</span>
+                  <input type="file" accept="image/*" multiple onChange={handlePhotoUpload} className="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          {/* Section 3: Return Shipping Address */}
+          <div className="p-6 bg-white border border-neutral-200 rounded-3xl space-y-4 shadow-sm">
+            <h3 className="text-sm font-black uppercase text-neutral-900 flex items-center justify-between border-b pb-3">
+              <span className="flex items-center gap-2"><Truck className="w-4.5 h-4.5 text-neutral-800" /> 3. รูปแบบการรับสินค้าคืน (Return Delivery)</span>
+            </h3>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className={`p-4 border rounded-2xl cursor-pointer text-center select-none transition-all ${deliveryMethod === 'self_pickup' ? 'border-neutral-900 bg-neutral-50 ring-1 ring-neutral-900 shadow-sm' : 'border-neutral-200 hover:border-neutral-300'}`}>
+                <input type="radio" name="del_method" checked={deliveryMethod === 'self_pickup'} onChange={() => setDeliveryMethod('self_pickup')} className="sr-only" />
+                <span className="block text-xs font-bold text-neutral-900">🏢 มารับด้วยตัวเองที่สาขา</span>
+                <span className="text-[10px] text-emerald-600 font-bold">ฟรี (ไม่มีค่าส่ง)</span>
+              </label>
+
+              <label className={`p-4 border rounded-2xl cursor-pointer text-center select-none transition-all ${deliveryMethod === 'shipping' ? 'border-neutral-900 bg-neutral-50 ring-1 ring-neutral-900 shadow-sm' : 'border-neutral-200 hover:border-neutral-300'}`}>
+                <input type="radio" name="del_method" checked={deliveryMethod === 'shipping'} onChange={() => setDeliveryMethod('shipping')} className="sr-only" />
+                <span className="block text-xs font-bold text-neutral-900">📦 จัดส่งพัสดุคืนถึงบ้าน</span>
+                <span className="text-[10px] text-neutral-500 font-bold">+฿100 (EMS / พัสดุ)</span>
+              </label>
+            </div>
+
+            {deliveryMethod === 'shipping' && (
+              <div className="space-y-3 pt-3 border-t border-neutral-100">
+                <p className="text-[10px] font-black uppercase text-neutral-500">ข้อมูลที่อยู่จัดส่งพัสดุคืน</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    value={returnAddress.name || customerData.name}
+                    onChange={e => setReturnAddress({ ...returnAddress, name: e.target.value })}
+                    placeholder="ชื่อผู้รับ"
+                    className="bg-neutral-50 border border-neutral-200 rounded-xl h-10 px-3 text-xs focus:outline-none focus:border-black"
+                  />
+                  <input
+                    type="tel"
+                    value={returnAddress.phone || customerData.phone}
+                    onChange={e => setReturnAddress({ ...returnAddress, phone: e.target.value })}
+                    placeholder="เบอร์โทรผู้รับ"
+                    className="bg-neutral-50 border border-neutral-200 rounded-xl h-10 px-3 text-xs focus:outline-none focus:border-black font-mono"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  value={returnAddress.address}
+                  onChange={e => setReturnAddress({ ...returnAddress, address: e.target.value })}
+                  placeholder="บ้านเลขที่ ถนน อาคาร ซอย..."
+                  className="w-full bg-neutral-50 border border-neutral-200 rounded-xl p-3 text-xs focus:outline-none focus:border-black resize-none"
+                />
+                <div className="grid grid-cols-4 gap-2">
+                  <input type="text" placeholder="แขวง/ตำบล" value={returnAddress.subdistrict} onChange={e => setReturnAddress({ ...returnAddress, subdistrict: e.target.value })} className="bg-neutral-50 border border-neutral-200 rounded-xl h-9 px-2 text-xs focus:outline-none focus:border-black" />
+                  <input type="text" placeholder="เขต/อำเภอ" value={returnAddress.district} onChange={e => setReturnAddress({ ...returnAddress, district: e.target.value })} className="bg-neutral-50 border border-neutral-200 rounded-xl h-9 px-2 text-xs focus:outline-none focus:border-black" />
+                  <input type="text" placeholder="จังหวัด" value={returnAddress.province} onChange={e => setReturnAddress({ ...returnAddress, province: e.target.value })} className="bg-neutral-50 border border-neutral-200 rounded-xl h-9 px-2 text-xs focus:outline-none focus:border-black" />
+                  <input type="text" placeholder="รหัสไปรษณีย์" maxLength={5} value={returnAddress.postalCode} onChange={e => setReturnAddress({ ...returnAddress, postalCode: e.target.value })} className="bg-neutral-50 border border-neutral-200 rounded-xl h-9 px-2 text-xs focus:outline-none focus:border-black font-mono" />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN (5 Cols Sticky): Service Selection & Price Summary */}
+        <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-6">
+          
+          {/* Section 4: Package Selection */}
+          <div className="p-6 bg-white border border-neutral-200 rounded-3xl space-y-4 shadow-sm">
+            <h3 className="text-sm font-black uppercase text-neutral-900 border-b pb-3">
+              4. เลือกแพ็กเกจบริการ (Service Package)
+            </h3>
+
+            <div className="space-y-2.5">
+              {/* Photo Review (500฿) */}
+              <label className={`p-4 border rounded-2xl cursor-pointer block transition-all ${servicePackage === 'photo_review' ? 'border-neutral-900 bg-neutral-50 ring-1 ring-neutral-900 shadow-sm' : 'border-neutral-200 hover:border-neutral-300'}`}>
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2">
+                    <input type="radio" name="pkg" checked={servicePackage === 'photo_review'} onChange={() => setServicePackage('photo_review')} />
+                    <span className="text-xs font-bold text-neutral-900">Photo Review (ตรวจจากรูป)</span>
+                  </div>
+                  <span className="text-xs font-black font-mono bg-neutral-100 px-2.5 py-1 rounded-lg">฿500</span>
+                </div>
+                <p className="text-[10px] text-neutral-400 mt-1 pl-5">ตรวจผ่านรูปออนไลน์ ไม่ออกใบเซอร์ ไม่มีเลขค้นหาบนเว็บ ผล แท้/ปลอม เท่านั้น</p>
+              </label>
+
+              {/* Cert 15d (1000฿) */}
+              <label className={`p-4 border rounded-2xl cursor-pointer block transition-all ${servicePackage === 'cert_15d' ? 'border-neutral-900 bg-neutral-50 ring-1 ring-neutral-900 shadow-sm' : 'border-neutral-200 hover:border-neutral-300'}`}>
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2">
+                    <input type="radio" name="pkg" checked={servicePackage === 'cert_15d'} onChange={() => setServicePackage('cert_15d')} />
+                    <span className="text-xs font-bold text-neutral-900">Cert 15 วัน (ใบรับรอง + ห้อยแท็ก)</span>
+                  </div>
+                  <span className="text-xs font-black font-mono bg-neutral-100 px-2.5 py-1 rounded-lg">฿1,000</span>
+                </div>
+                <p className="text-[10px] text-neutral-400 mt-1 pl-5">ตรวจสินค้าจริง ออกใบรับรองอายุ 15 วัน พร้อมห้อยแท็ก QR Code</p>
+              </label>
+
+              {/* Cert 90d (3000฿) */}
+              <label className={`p-4 border rounded-2xl cursor-pointer block transition-all ${servicePackage === 'cert_90d' ? 'border-neutral-900 bg-neutral-50 ring-1 ring-neutral-900 shadow-sm' : 'border-neutral-200 hover:border-neutral-300'}`}>
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2">
+                    <input type="radio" name="pkg" checked={servicePackage === 'cert_90d'} onChange={() => setServicePackage('cert_90d')} />
+                    <span className="text-xs font-bold text-neutral-900">Cert 90 วัน (ใบรับรอง 3 เดือน) ⭐</span>
+                  </div>
+                  <span className="text-xs font-black font-mono bg-neutral-100 px-2.5 py-1 rounded-lg">฿3,000</span>
+                </div>
+                <p className="text-[10px] text-neutral-400 mt-1 pl-5">ตรวจสินค้าจริง ออกใบรับรองอายุ 90 วัน พร้อมห้อยแท็ก QR Code (แนะนำ)</p>
+              </label>
+            </div>
+
+            {/* Express Toggle */}
+            <div className="pt-2 border-t border-neutral-100">
+              <label className="flex items-center justify-between p-3 border border-amber-200 bg-amber-50/50 rounded-xl cursor-pointer">
+                <div className="flex items-center gap-2">
+                  <input type="checkbox" checked={expressService} onChange={e => setExpressService(e.target.checked)} className="rounded text-amber-600 focus:ring-amber-500" />
+                  <span className="text-xs font-bold text-amber-900">⚡ บริการตรวจด่วน (Express Service +50%)</span>
+                </div>
+                <span className="text-xs font-mono font-bold text-amber-900">+฿{expressFee.toLocaleString()}</span>
+              </label>
+            </div>
+          </div>
+
+          {/* Section 5: Price Summary Breakdown */}
+          <div className="p-6 bg-white border border-neutral-200 rounded-3xl space-y-3 shadow-sm text-xs">
+            <h3 className="text-sm font-black uppercase text-neutral-900 border-b pb-3">
+              5. สรุปยอดชำระเงิน (Price Summary)
+            </h3>
+
+            <div className="flex justify-between text-neutral-600">
+              <span>ค่าบริการแพ็กเกจ ({servicePackage})</span>
+              <span className="font-mono font-bold text-neutral-900">฿{basePrice.toLocaleString()}</span>
+            </div>
+
+            {discountAmount > 0 && (
+              <div className="flex justify-between text-emerald-600 font-bold">
+                <span>ส่วนลดสมาชิก ({customerData.type} -{customerData.discountPercent}%)</span>
+                <span className="font-mono">-฿{discountAmount.toLocaleString()}</span>
+              </div>
+            )}
+
+            {expressFee > 0 && (
+              <div className="flex justify-between text-amber-700">
+                <span>ค่าตรวจด่วน Express (+50%)</span>
+                <span className="font-mono">+฿{expressFee.toLocaleString()}</span>
+              </div>
+            )}
+
+            {shippingFee > 0 && (
+              <div className="flex justify-between text-neutral-600">
+                <span>ค่าจัดส่งพัสดุคืน</span>
+                <span className="font-mono">+฿{shippingFee.toLocaleString()}</span>
+              </div>
+            )}
+
+            {/* VAT 7% Checkbox Toggle */}
+            <div className="pt-2 border-t border-dashed border-neutral-200">
+              <label className="flex items-center gap-2 cursor-pointer select-none font-semibold text-neutral-700">
+                <input
+                  type="checkbox"
+                  checked={isVat}
+                  onChange={e => setIsVat(e.target.checked)}
+                  className="rounded border-neutral-300 text-neutral-900 focus:ring-black"
+                />
+                <span>ออกใบกำกับภาษี VAT 7%</span>
+              </label>
+            </div>
+
+            {isVat && (
+              <div className="flex justify-between text-neutral-500 font-semibold">
+                <span>ภาษีมูลค่าเพิ่ม (VAT 7%)</span>
+                <span className="font-mono text-neutral-900">+฿{vatAmount.toLocaleString()}</span>
+              </div>
+            )}
+
+            <div className="border-t border-neutral-900 pt-3 flex justify-between items-center text-sm font-black">
+              <span className="text-neutral-900 uppercase">ยอดรวมชำระสุทธิ</span>
+              <span className="text-lg font-mono font-black text-neutral-900">฿{grandTotal.toLocaleString()}</span>
+            </div>
+          </div>
+
+          {/* Section 6: Payment Method & Action */}
+          <div className="p-6 bg-white border border-neutral-200 rounded-3xl space-y-4 shadow-sm">
+            <h3 className="text-sm font-black uppercase text-neutral-900 border-b pb-3">
+              6. ช่องทางชำระเงิน (Payment Method)
+            </h3>
+
+            <div className="grid grid-cols-2 gap-2 text-center text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('cash')}
+                className={`py-3 rounded-xl border flex items-center justify-center gap-1.5 transition-all ${
+                  paymentMethod === 'cash' ? 'bg-neutral-900 text-white border-neutral-900 shadow-sm' : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-300'
+                }`}
+              >
+                <Banknote className="w-4 h-4" /> เงินสด
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('credit')}
+                className={`py-3 rounded-xl border flex items-center justify-center gap-1.5 transition-all ${
+                  paymentMethod === 'credit' ? 'bg-neutral-900 text-white border-neutral-900 shadow-sm' : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-300'
+                }`}
+              >
+                <CreditCard className="w-4 h-4" /> บัตรเครดิต
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('promptpay')}
+                className={`py-3 rounded-xl border flex items-center justify-center gap-1.5 transition-all ${
+                  paymentMethod === 'promptpay' ? 'bg-neutral-900 text-white border-neutral-900 shadow-sm' : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-300'
+                }`}
+              >
+                <QrCode className="w-4 h-4" /> PromptPay QR
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('credit_balance')}
+                className={`py-3 rounded-xl border flex items-center justify-center gap-1.5 transition-all ${
+                  paymentMethod === 'credit_balance' ? 'bg-neutral-900 text-white border-neutral-900 shadow-sm' : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-300'
+                }`}
+              >
+                <Sparkles className="w-4 h-4" /> เครดิตสะสม
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={loading}
+              className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-2xl font-black text-sm uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ShieldCheck className="w-5 h-5" />} 
+              <span>ยืนยันเปิดบิล & ออกใบเสร็จ (฿{grandTotal.toLocaleString()})</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}

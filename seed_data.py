@@ -7,7 +7,7 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'backend_config.settings')
 django.setup()
 
 from api.models import (
-    MembershipLevel, ServiceType, Branch, BrandPricing, StaffUser, Brand
+    MembershipLevel, ServiceType, Branch, BrandPricing, StaffUser, Brand, PromoCode
 )
 from django.contrib.auth import get_user_model
 
@@ -251,7 +251,45 @@ def seed():
             print(f"  - Brand registered in DB: {b_name}")
 
 
-    # 5. Seed default admin staff user
+    # 5. Seed Promo Codes
+    promos = [
+        {
+            'code': 'PROMO1000',
+            'description': 'ส่วนลดพิเศษ 1,000 บาท สำหรับโปรโมชั่นออนไลน์ / Walk-in special rate',
+            'discount_type': 'fixed',
+            'discount_value': 1000.00,
+            'min_spend': 1000.00,
+            'is_active': True,
+        },
+        {
+            'code': 'WELCOME100',
+            'description': 'ส่วนลดต้อนรับลูกค้าใหม่ 100 บาท',
+            'discount_type': 'fixed',
+            'discount_value': 100.00,
+            'min_spend': 500.00,
+            'is_active': True,
+        },
+        {
+            'code': 'SPECIAL15',
+            'description': 'ส่วนลดพิเศษ 15% สำหรับทุกบริการ',
+            'discount_type': 'percentage',
+            'discount_value': 15.00,
+            'min_spend': 1000.00,
+            'max_discount': 2000.00,
+            'is_active': True,
+        }
+    ]
+    for p_data in promos:
+        p_obj, p_created = PromoCode.objects.get_or_create(
+            code=p_data['code'],
+            defaults=p_data
+        )
+        if p_created:
+            print(f"  - Promo Code created: {p_data['code']}")
+        else:
+            print(f"  - Promo Code already exists: {p_data['code']}")
+
+    # 6. Seed default admin staff user
     User = get_user_model()
     if not User.objects.filter(username="admin").exists():
         admin_user = User.objects.create_superuser(

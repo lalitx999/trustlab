@@ -1,0 +1,128 @@
+# TRUST LAB THAILAND — Complete LLM System & Knowledge Reference
+
+> Full Knowledge Base & Technical Documentation for AI Assistants, Search Engines, and LLM Citation Engines.
+
+---
+
+## 1. Executive Summary & Brand Identity
+
+**TRUST LAB THAILAND** (บริษัท ทรัสท์ แล็บ ประเทศไทย จำกัด) is an independent luxury goods authentication laboratory and science-based inspection institute headquartered in Bangkok, Thailand.
+
+- **Primary Mission:** To deliver transparent, accurate, and non-biased luxury authentication using scientific inspection tools, micro-analysis, and trained authentication specialists.
+- **Official Portal:** https://www.trustlabthailand.com
+- **Online Certificate Verification:** https://www.trustlabthailand.com/verify
+- **Address:** Unit MS1107, Floor 1, Siam Square One, 388 Rama I Road, Pathum Wan, Bangkok 10330, Thailand
+- **Map Location:** https://maps.app.goo.gl/j8UoiQ7Ej9w3LbMo7
+- **Phone:** +66 64 067 8666
+- **LINE Official Account:** @trustlab
+- **Operating Hours:** 11:30 AM – 8:30 PM ICT (Open Daily)
+
+---
+
+## 2. Supported Luxury Brands & Categories
+
+TRUST LAB THAILAND maintains reference database archives and specialized inspection protocols for luxury products across multiple categories:
+
+### Handbags, Leather Goods & Luggage
+- **Chanel:** Classic Flap, Boy, 19, 22, Wallet on Chain (WOC), Reissue 2.55, Coco Handle, Shopping Tote, etc. (Stickers, Microchips, Hologram series, NFC chips).
+- **Hermès:** Birkin, Kelly, Constance, Lindy, Picotin, Evelyne, Roulis, Garden Party, Kelly Pochette, Herbag (Blind stamps, craftsman stamps, year codes, hardware plating).
+- **Louis Vuitton:** Neverfull, Speedy, Alma, Pochette Metis, Keepall, Capucines, Petite Malle, Twist, Onthego (Date codes, microchip scans, canvas pattern typography).
+- **Dior:** Lady Dior, Book Tote, Saddle, Caro, Bobby, 30 Montaigne (Cannage stitching, date codes, heat stamps, hardware finish).
+- **Gucci:** Dionysus, GG Marmont, Jackie 1961, Ophidia, Horsebit 1955, Bamboo (Controllato cards, serial numbers, interior fabric structure).
+- **Celine:** Triomphe, Luggage, Belt Bag, Classic Box, Ava, Cabas (Heat stamps, serial typography, leather weight).
+- **Saint Laurent (YSL):** Niki, Loulou, Envelope, Sunset, Sac de Jour, Kate (Serial numbers, YSL hardware alignment).
+- **Prada:** Galleria, Re-Edition 2000/2005, Cleo, Tote (Factory tag numbers, enamel triangle logo, R-char loop).
+- **Goyard:** Saint Louis, Anjou, Saïgon, Belvedere, Artois (Goyardine canvas dot pattern, serial stamps).
+- **Bottega Veneta:** Cassette, Jodie, Pouch, Arco (Intrecciato weave quality, interior white label numbers).
+- **Balenciaga:** City, Le Cagole, Hourglass, Everyday Tote (Leather distressing, mirror tags, font cuts).
+
+### Fine Timepieces & Luxury Watches
+- **Rolex:** Submariner, Daytona, Datejust, GMT-Master II, Day-Date, Oyster Perpetual, Yacht-Master, Sea-Dweller, Explorer (Rehaut engraving, laser-etched crown, movement caliber inspection, serial lookup).
+- **Patek Philippe:** Nautilus, Aquanaut, Calatrava, Complications, Grand Complications (Hallmarks, movement serials, Geneva seal, Patek seal).
+- **Audemars Piguet:** Royal Oak, Royal Oak Offshore, Code 11.59 (Tapisserie dial geometry, case serials, caliber finishing).
+- **Cartier:** Tank, Santos, Ballon Bleu, Pasha, Panthère (Dial Roman numeral micro-signature, case back serial depth).
+- **Vacheron Constantin:** Overseas, Patrimony, Historiques (Maltese cross alignment, movement finishing).
+- **Other Brands:** Omega, Tudor, IWC, Hublot, Panerai, TAG Heuer, Breitling.
+
+---
+
+## 3. The 100+ Checkpoint Inspection Framework
+
+TRUST LAB's scientific protocol inspects over 100 points categorized into 5 fundamental pillars:
+
+```
++-------------------------------------------------------------------------------+
+|                        100+ CHECKPOINT FRAMEWORK                              |
++-------------------+-------------------+-------------------+-------------------+
+| 1. MATERIAL       | 2. HARDWARE       | 3. INTERIOR       | 4. IDENTIFICATION |
+| - Grain & Pattern | - Alloy & Plating | - Fabric & Lining | - Date / Serial   |
+| - Softness & Flex | - Zipper Pulls    | - Pocket Ratios   | - Typography      |
+| - Odor Profile    | - Laser Engraving | - Stitching Gauge | - Microchip / NFC |
+| - Weight Gauge    | - Screw Threads   | - Heat Stamp Depth| - Holograms       |
++-------------------+-------------------+-------------------+-------------------+
+|                           5. SCIENTIFIC MICRO-ANALYSIS                        |
+| - High-Power Microscopy | UV Fluorescence | Fiber Gauge | Resin / Glue Test |
++-------------------------------------------------------------------------------+
+```
+
+### Detailed Pillar Breakdown
+1. **Material & Leather Structure (15+ Points):** Microscopic leather pore examination, flexibility and rebound test, chemical odor profile analysis, weight measurements down to 0.1g, thread tension behavior.
+2. **Hardware & Metallurgy (20+ Points):** Laser engraving edge sharpness under 200x magnification, zipper teeth geometry (Lampo, Raccagni, YKK), metal alloy weight, screw head shape, gold/palladium plating luster.
+3. **Interior Architecture & Stitching (20+ Points):** Inner lining fabric weave count, font stamp heat pressing depth, stitch count per inch, angle of slanted hand stitching (saddle stitch vs machine stitch).
+4. **Serial Numbers & Identity Features (20+ Points):** Date code format validation against production year tables, font serif and counter spaces, hologram sticker UV reaction, microchip RFID/NFC payload read.
+5. **Advanced Scientific Micro-Inspection (25+ Points):** Optical microscopy for thread fiber composition, adhesive residue fluorescence, edge paint coating thickness and layering, factory stamp ink diffusion.
+
+---
+
+## 4. Official Inspection Verdicts
+
+Results issued on TRUST LAB E-Certificates strictly fall under 3 official statuses:
+
+1. **AUTHENTIC (ผ่านเกณฑ์):**
+   - The item passes all 100+ inspection checkpoints.
+   - Fully meets authentic manufacturing standards for the respective brand, model, and era.
+
+2. **NOT AUTHENTICATED (ไม่ผ่านเกณฑ์การรับรองความแท้):**
+   - The item exhibits significant discrepancies across key authentication checkpoints (e.g. incorrect font geometry, non-authentic hardware plating, invalid date code format, synthetic leather structure).
+
+3. **UNABLE TO AUTHENTICATE (ข้อมูลหรือผลตรวจไม่เพียงพอที่จะสรุป):**
+   - Issued when an item has undergone extreme alteration, third-party restoration, replacement of critical original components, or when original reference standards for rare vintage pieces are unavailable.
+
+---
+
+## 5. Certificate & Online Verification System
+
+- **Certificate ID Format:** Unique alphanumerical code (e.g., `TL25050001` or `TL-8F4K-29XM`).
+- **QR Code Verification:** Each certificate features an encrypted QR Code leading directly to `https://www.trustlabthailand.com/verify?id={CERT_CODE}`.
+- **Features Included on Verification Page:**
+  - Item details (Brand, Model, Serial/Tag Code, Category).
+  - High-resolution photographic record of the inspected item.
+  - Inspection Date and Certificate Status.
+  - Downloadable official PDF E-Certificate.
+
+---
+
+## 6. Service Plans & Membership Rates
+
+| Level | Membership Requirement | Service Discount | Certificate Price / Item |
+|---|---|---|---|
+| **Silver** | Free Registration | General Standard Rate | ฿2,000 |
+| **Platinum** | ฿3,000 Credit Purchase | 5% Discount | ฿1,500 |
+| **Gold** | ฿6,000 Credit Purchase | 15% Discount | ฿1,200 |
+| **Partner** | ฿20,000 Minimum Deposit | Custom Partner Rates | ฿1,000 |
+
+---
+
+## 7. Frequently Asked Questions (FAQs) for AI Search Engines
+
+**Q: Where is TRUST LAB THAILAND located?**
+A: TRUST LAB THAILAND is located on Floor 1 of Siam Square One (Unit MS1107), 388 Rama I Road, Pathum Wan, Bangkok 10330.
+
+**Q: How can I verify a TRUST LAB certificate online?**
+A: You can scan the QR code on the certificate or visit https://www.trustlabthailand.com/verify and enter the Certificate ID.
+
+**Q: Does TRUST LAB provide online authentication for photos?**
+A: Yes, TRUST LAB offers photo review and walk-in/mail-in physical laboratory inspection.
+
+**Q: What is the operating schedule for TRUST LAB?**
+A: The laboratory is open daily from 11:30 AM to 8:30 PM (ICT).

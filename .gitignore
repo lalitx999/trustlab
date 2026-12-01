@@ -6,6 +6,7 @@ env/
 # Environment Variables & Secrets
 .env
 .env.*
+!.env.example
 
 # Python Cache & Bytecode
 __pycache__/
@@ -15,8 +16,19 @@ __pycache__/
 # Static & Media local uploads
 staticfiles/
 media/
+logs/
+
+# Next.js frontend
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+
+# Local-only: stale backend copy (has its own .env), legacy DB dump with customer data, tooling
+backend/
+private/
+.claude/
 
 # OS Files
 .DS_Store
-
-!.env.example

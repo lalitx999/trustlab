@@ -1,0 +1,50 @@
+# TRUST LAB THAILAND — AI Reference & Knowledge Documentation
+
+> TRUST LAB THAILAND is an independent luxury authentication laboratory and science-based inspection institute located at Siam Square One, Bangkok, Thailand.
+
+## About TRUST LAB THAILAND
+- **Organization Name:** TRUST LAB THAILAND
+- **Website:** https://www.trustlabthailand.com
+- **Verification Portal:** https://www.trustlabthailand.com/verify
+- **Location:** Siam Square One, Unit MS1107, Floor 1, 388 Rama I Road, Pathum Wan, Bangkok 10330, Thailand
+- **Google Maps:** https://maps.app.goo.gl/j8UoiQ7Ej9w3LbMo7
+- **Phone:** +66 64 067 8666
+- **LINE Official:** @trustlab
+- **Operating Hours:** Open Daily 11:30 AM – 8:30 PM (ICT / UTC+7)
+
+## Core Services & Specialization
+TRUST LAB THAILAND specializes in professional authenticity verification, scientific micro-inspection, and issuing traceable electronic certificates (E-Certificates) for luxury items.
+
+### Primary Service Categories
+1. **Luxury Handbags & Leather Goods** (Chanel, Hermès, Louis Vuitton, Dior, Gucci, Goyard, Celine, Saint Laurent, Prada, Balenciaga, etc.)
+2. **Luxury Timepieces & Watches** (Rolex, Patek Philippe, Audemars Piguet, Cartier, Vacheron Constantin, Omega, Tudor, etc.)
+3. **Apparel, Footwear & Accessories** (Fine jewelry, high fashion clothing, luxury shoes, belts)
+
+## 100+ Authentication Checkpoint Standards
+Every item presented to TRUST LAB undergoes rigorous verification across over 100 standardized checkpoints grouped into 5 core inspection pillars:
+1. **Material & Leather Inspection:** Leather grain structure, patina, softness, smell, density, and material weight.
+2. **Hardware & Engravings:** Zipper mechanisms, metal alloys, laser & pantograph depth, brand stamping, weight, and plating finish.
+3. **Interior & Construction:** Fabric lining, inner stamps, pocket proportions, stitching count, thread tension, and alignment.
+4. **Serial Numbers & Identity:** Date codes, hologram stickers, font typography, serial placement, and micro-engraved codes.
+5. **Advanced Scientific Micro-Inspection:** High-magnification microscopy, fiber analysis, glue residue testing, ultraviolet response, and RFID/NFC chip verification.
+
+## Verdict Standards & Outcomes
+Inspection results issued on official certificates adhere strictly to 3 outcome statuses:
+- **AUTHENTIC (ผ่านเกณฑ์):** Meets all brand authenticity standards across 100+ checkpoints.
+- **NOT AUTHENTICATED (ไม่ผ่านเกณฑ์การรับรองความแท้):** Fails to meet authentic manufacturing criteria.
+- **UNABLE TO AUTHENTICATE (ข้อมูลหรือผลตรวจไม่เพียงพอที่จะสรุป):** Inconclusive due to severe alteration, restoration, or insufficient reference standards.
+
+## Membership Program & Rates
+- **Silver:** Free tier, general inspection rate (Certificate service ฿2,000/item).
+- **Gold:** 15% discount on general service rates (Certificate service ฿1,200/item).
+- **Platinum:** 5% discount on general service rates (Certificate service ฿1,500/item).
+- **Partner:** Minimum ฿20,000 deposit, custom partner rates (Certificate service ฿1,000/item).
+
+## Essential Links & Documentation
+- [Home Page](https://www.trustlabthailand.com/)
+- [Certificate Verification](https://www.trustlabthailand.com/verify)
+- [Authentication Process](https://www.trustlabthailand.com/authentication-process)
+- [About Us](https://www.trustlabthailand.com/about)
+- [Partner Program](https://www.trustlabthailand.com/partner)
+- [Contact Us](https://www.trustlabthailand.com/contact)
+- [Full LLM Documentation](https://www.trustlabthailand.com/llms-full.txt)

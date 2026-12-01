@@ -1,0 +1,877 @@
+TRUST LAB THAILAND
+Professional Luxury Authentication Laboratory
+SOFTWARE FUNCTIONAL SPECIFICATION (SRS)
+Phase 1 — MVP
+จัดทำสำหรับทีมพัฒนาเว็บไซต์ เพื่อใช้พัฒนาระบบจริง
+เอกสารเวอร์ชัน 1.0
+วันที่จัดทำ: 5 กรกฎาคม 2569 (2026)
+
+1. Project Overview
+1.1 ภาพรวมระบบ
+TRUST LAB THAILAND เป็นแพลตฟอร์มตรวจสอบสินค้าแบรนด์เนม (Luxury Authentication) ระดับมืออาชีพ ให้บริการทั้งช่องทางออนไลน์ (จองคิวล่วงหน้า / ตรวจสอบใบเซอร์) และหน้าร้าน (Walk-in) โดยระบบซอฟต์แวร์ที่จะพัฒนาใน Phase 1 ประกอบด้วย 2 ส่วนหลัก คือ (1) เว็บไซต์สาธารณะ (Public Website) สำหรับลูกค้าทั่วไป และ (2) ระบบหลังบ้าน (Back Office / Admin System) สำหรับพนักงาน ผู้เชี่ยวชาญตรวจสอบ และผู้บริหาร
+1.2 วัตถุประสงค์ (Objectives)
+    • สร้างระบบให้บริษัทสามารถเปิดดำเนินงานได้จริงโดยเร็วที่สุด (Fast Go-Live)
+    • รองรับกระบวนการตรวจสอบสินค้าจริงทั้งแบบนัดหมายล่วงหน้า (Booking) และแบบ Walk-in
+    • ออกใบรับรอง (Certificate of Authenticity) ที่ลูกค้าและบุคคลภายนอกสามารถตรวจสอบความถูกต้องได้ผ่านเว็บไซต์
+    • บริหารจัดการลูกค้า สมาชิก เครดิต และรายได้ผ่านระบบหลังบ้านแบบรวมศูนย์
+    • วางรากฐานโครงสร้างข้อมูล (Database) ที่รองรับการเชื่อมต่อ API ภายนอกในเฟสถัดไป โดยไม่ต้องรื้อโครงสร้างใหม่
+1.3 Business Goal
+    • เพิ่มความน่าเชื่อถือและภาพลักษณ์ระดับ Luxury/Professional ให้สอดคล้องกับ Positioning ของแบรนด์
+    • ลดเวลาในการทำงานหน้าร้านและลดความผิดพลาดจากการทำงานด้วยกระดาษ/Excel
+    • สร้างรายได้เพิ่มจากบริการ Membership, Credit และ Express Service
+    • สร้างฐานข้อมูลลูกค้าและประวัติการตรวจสอบเพื่อใช้ทำการตลาดและวิเคราะห์ธุรกิจในอนาคต
+1.4 Pain Point (ปัญหาปัจจุบัน)
+    • ไม่มีระบบจองคิวออนไลน์ ลูกค้าต้องติดต่อผ่านแชท/โทรศัพท์เท่านั้น
+    • ไม่มีระบบออกใบเซอร์กลาง ทำให้ปลอมแปลงหรือคัดลอกได้ง่าย ตรวจสอบย้อนหลังยาก
+    • ข้อมูลลูกค้า ประวัติการตรวจสอบ และรายได้กระจัดกระจาย ไม่สามารถออกรายงานสรุปได้ทันที
+    • ไม่มีระบบสมาชิก/เครดิต ทำให้ไม่สามารถสร้าง Loyalty หรือรายได้ประจำ (Recurring Revenue)
+    • การจัดคิวผู้เชี่ยวชาญและการติดตามสถานะงานตรวจสอบทำด้วยมือ เสี่ยงต่อความล่าช้า
+1.5 Solution
+    • พัฒนาเว็บไซต์สาธารณะที่รองรับการจอง Booking แบบเลือกสาขา/วันที่/เวลา/บริการได้เอง
+    • พัฒนาระบบ Certificate พร้อม QR Code และหน้า Verify ออนไลน์ที่บุคคลทั่วไปตรวจสอบได้โดยไม่ต้อง Login
+    • พัฒนาระบบหลังบ้านตั้งแต่ Booking, Walk-in, Job/Queue, Authentication Checklist, Certificate, Membership, Customer, Reports และ User Permission
+    • ออกแบบฐานข้อมูลกลางที่เชื่อมโยงทุกโมดูลเข้าด้วยกัน (Booking → Job → Certificate → Customer → Membership)
+1.6 Scope ของ Phase 1
+สิ่งที่ทำ (In Scope)
+    • เว็บไซต์สาธารณะ 11 หน้าตามที่ระบุใน Sitemap (ดูหัวข้อ 2)
+    • ระบบ Booking ออนไลน์ (เลือกสาขา/วันที่/เวลา/บริการ, อัปโหลดรูป, ชำระเงิน, แจ้งเตือน)
+    • ระบบ Certificate Verify แบบกรอกรหัส หรือ Scan QR
+    • ระบบ Walk-in สำหรับพนักงานหน้าร้าน (สร้างงานใหม่ในสาขา)
+    • ระบบ Dashboard สรุปภาพรวมประจำวัน
+    • ระบบ Authentication Checklist (100+ Checkpoints) สำหรับผู้เชี่ยวชาญ
+    • ระบบออกใบเซอร์ (Certificate Management) พร้อมพิมพ์ / PDF / ส่ง LINE / Email
+    • ระบบ Membership 5 ระดับ (Silver, Platinum, Gold, Partner, Corporate) พร้อมระบบเครดิต
+    • ระบบจัดการลูกค้า (Customer Management)
+    • ระบบรายงาน (Reports) พร้อม Export Excel/PDF
+    • ระบบผู้ใช้งานและสิทธิ์การเข้าถึง (Users & Roles: Admin, Manager, Expert, Front)
+    • ฐานข้อมูลกลางสำหรับทุกโมดูลข้างต้น
+อ้างอิงมาตรฐาน UX/UI: เอกสารฉบับนี้อ้างอิงโครงสร้างและสไตล์การออกแบบจากภาพ Mockup ที่แนบทั้งหมด (Home, Certificate Verify, Certificate PDF, Booking Calendar, Walk-in/New Sale, Certificate Detail, Membership) เป็นมาตรฐานหลัก ทีมพัฒนาต้องไม่เปลี่ยนโครงสร้างหลักหรือสไตล์การออกแบบ เว้นแต่มีข้อเสนอที่ทำให้ UX ดีขึ้นอย่างชัดเจน โดยยังคงแนว Apple-inspired, Minimal, Luxury ของ TRUST LAB ตลอดทั้งระบบ
+
+2. Website Structure (Sitemap)
+2.1 Sitemap ฝั่งเว็บไซต์สาธารณะ (Public Website)
+#	หน้า (Page)	URL Path (ตัวอย่าง)	เชื่อมโยงไปยัง
+1	Home	/	About, Services, Authentication Process, Certificate Verify, Booking, Contact, Partner Program
+2	About	/about	Home, Contact
+3	Services	/services	Booking, Authentication Process
+4	Authentication Process	/authentication-process	Booking, Services
+5	Certificate Verify	/verify	Home (ผล Authentic/Not Found/Expired/)
+6	Booking	/booking	Booking Success → กลับ Home / Verify
+7	Contact	/contact	Home
+8	Partner Program	/partner	Contact (สมัครเป็นพาร์ทเนอร์)
+9	Privacy Policy	/privacy-policy	Footer ทุกหน้า
+10	Terms & Conditions	/terms	Footer ทุกหน้า
+11	404 Not Found	-	กลับ Home
+2.2 Sitemap ฝั่งระบบหลังบ้าน (Back Office)
+กลุ่มเมนู	หน้าย่อย	สิทธิ์การเข้าถึง (Role)
+Dashboard	Admin Dashboard	Admin, Manager
+Booking & Queue	Calendar / Booking List / Walk-in (New Sale) / Queue Management	Admin, Manager, Front
+Authentication	Jobs (In Progress) / Completed Jobs / Certificate / QR Verification	Admin, Manager, Expert
+Customer	Customers / Membership	Admin, Manager, Front
+Report & Analytics	Reports / Analytics	Admin, Manager
+Settings	Users / Services & Pricing / Branches / System Settings	Admin เท่านั้น
+หมายเหตุ: โครงสร้างเมนู Sidebar อ้างอิงจากภาพ Mockup หน้า Booking Calendar, Walk-in/New Sale, Certificate Detail และ Membership โดย Sidebar สีดำ (Black) คงที่ทุกหน้า มีโลโก้ TRUST LAB ด้านบน และข้อมูลผู้ใช้งานที่ Login อยู่ด้านล่างสุดของ Sidebar
+
+3. หน้า Home (Public Website)
+อ้างอิงโครงสร้างจาก Mockup หน้า Home: Header เมนูแนวนอนสีขาว, Hero Banner พื้นหลังดำ, ปุ่มขาว/ดำสลับกันตาม Section, Footer สีดำ 4 คอลัมน์
+3.1 Header (Sticky Navigation)
+Header / Navigation Bar
+วัตถุประสงค์ (Purpose): เมนูนำทางหลักของเว็บไซต์ แสดงคงที่ (Sticky) ทุกหน้า
+ผู้ใช้งาน (Users): ผู้เยี่ยมชมทั่วไป (Guest), ลูกค้า
+ข้อมูลที่ใช้ (Data): ไม่ใช้ข้อมูลจาก Database (เมนู Static) ยกเว้นภาษาที่เลือก (TH/EN) เก็บใน Session/Cookie
+โครงสร้างหน้า / Section:
+    • Logo TRUST LAB THAILAND (ซ้ายสุด กดแล้วกลับหน้า Home)
+    • เมนู: Home, About, Services, Authentication Process, Certificate Verify, Partner Program, Contact
+    • ปุ่ม Book Authentication (สีดำพื้นขาว/ขอบดำ มุมขวา) → ไปหน้า Booking
+    • Dropdown เลือกภาษา TH/EN มุมขวาสุด
+ปุ่ม / Action ทั้งหมด:
+    • คลิกโลโก้ → กลับหน้า Home
+    • คลิกแต่ละเมนู → เลื่อนไปหน้านั้น (Active State ขีดเส้นใต้สีดำตามที่ปัจจุบัน)
+    • ปุ่ม Book Authentication → /booking
+    • Dropdown TH/EN → เปลี่ยนภาษาทั้งเว็บไซต์ทันที (Client-side หรือ Reload)
+Loading / Empty / Error State:
+    • Mobile: ยุบเป็น Hamburger Menu แสดงเมนูแบบ Full-screen Overlay เมื่อกด
+    • Hover เมนู: เปลี่ยนสีข้อความเป็นเทาเข้ม/ดำ พร้อม Underline Animation
+Responsive (Mobile/Desktop): Desktop แสดงเมนูเต็มแนวนอน / Mobile แสดง Hamburger + Logo กึ่งกลางหรือซ้าย
+Admin แก้ไขได้ที่: Settings > System Settings > Navigation (เปิด/ปิดเมนู, จัดลำดับเมนู, ข้อความปุ่ม)
+
+3.2 Hero Banner
+Section: Hero Banner
+วัตถุประสงค์ (Purpose): สร้างความประทับใจแรกและสื่อสาร Value Proposition หลักของแบรนด์ (Verify · Inspect · Assure)
+ข้อมูลที่ใช้ (Data): รูปภาพ Hero (Slide เปลี่ยนได้ 4 รูปตามที่ระบุในหมายเลข 01-04 มุมขวาบนของภาพ), หัวข้อ, คำโปรย, ปุ่ม CTA — ดึงจากตาราง cms_hero_slides
+โครงสร้างหน้า / Section:
+    • Eyebrow text: PROFESSIONAL LUXURY AUTHENTICATION PLATFORM
+    • Headline: TRUST LAB THAILAND (คำว่า THAILAND สีเทาอ่อนตัดกับสีดำของ TRUST LAB)
+    • Sub-headline: VERIFY · INSPECT · ASSURE
+    • คำโปรยภาษาไทยอธิบายบริการสั้นๆ 2-3 บรรทัด
+    • ปุ่ม 3 ปุ่ม: Book Authentication (ปุ่มทึบขาว), Verify Certificate (ปุ่ม Outline), Become a Partner (ลิงก์ตัวอักษร + ลูกศร)
+    • รูปภาพ/สไลด์ผู้เชี่ยวชาญสวมถุงมือขาวกำลังตรวจกระเป๋า พร้อม Indicator สไลด์ 01/02/03/04 ด้านขวาบน
+ปุ่ม / Action ทั้งหมด:
+    • Book Authentication → /booking
+    • Verify Certificate → /verify
+    • Become a Partner → /partner
+Loading / Empty / Error State:
+    • Loading: แสดง Skeleton สีเทาเข้มระหว่างโหลดรูป Hero
+    • หากไม่มีรูปในระบบ ให้ใช้รูป Default ที่กำหนดไว้ (Fallback Image)
+Responsive (Mobile/Desktop): Desktop: ข้อความซ้าย/รูปภาพขวา 2 คอลัมน์ | Mobile: เรียงรูปภาพก่อน แล้วตามด้วยข้อความและปุ่มแบบเต็มความกว้าง
+Admin แก้ไขได้ที่: Settings > System Settings > Homepage CMS > Hero Slides (เพิ่ม/ลบ/เรียงลำดับสไลด์, แก้ข้อความ, อัปโหลดรูป)
+
+3.3 Why TRUST LAB (4 Feature Cards)
+Section: Why TRUST LAB
+วัตถุประสงค์ (Purpose): สร้างความน่าเชื่อถือด้วยจุดขาย 4 ข้อ
+ข้อมูลที่ใช้ (Data): Icon + หัวข้อ + คำอธิบาย ต่อ 1 การ์ด (4 การ์ด): International Experts, 100+ Authentication Checkpoints, Advanced Equipment, Fast & Reliable Service
+โครงสร้างหน้า / Section:
+    • การ์ด 4 ใบเรียงแนวนอน พื้นหลังขาว เส้นแบ่งบางระหว่างการ์ด
+    • แต่ละการ์ด: Icon เส้น (Line Icon) สีดำ, หัวข้อตัวหนา, คำอธิบายภาษาไทยบรรทัดเดียว
+ปุ่ม / Action ทั้งหมด:
+    • ไม่มีปุ่มกดในส่วนนี้ (Static Info Section)
+Loading / Empty / Error State:
+    • Empty State: หากมีน้อยกว่า 4 รายการ ระบบจัดเรียงการ์ดที่เหลือให้อยู่กึ่งกลางอัตโนมัติ
+Responsive (Mobile/Desktop): Desktop: 4 คอลัมน์ | Tablet: 2x2 | Mobile: เรียงแนวตั้ง 1 คอลัมน์
+Admin แก้ไขได้ที่: Settings > System Settings > Homepage CMS > Why Section (แก้ไข Icon/หัวข้อ/คำอธิบายได้ทีละการ์ด)
+
+3.4 100+ Authentication Checkpoints (Carousel)
+Section: 100+ Authentication Checkpoints
+วัตถุประสงค์ (Purpose): แสดงหมวดหมู่จุดตรวจสอบ เพื่อสร้างความเชื่อมั่นด้านมาตรฐานการตรวจสอบ
+ข้อมูลที่ใช้ (Data): รายการหมวดจุดตรวจ (Checkpoint Category) พร้อมจำนวนจุดตรวจ เช่น Material & Leather 15+, Hardware 20+, Interior 15+, Serial & Authenticity 10+, Advanced Inspection 25+
+โครงสร้างหน้า / Section:
+    • พื้นหลังส่วนดำ (Dark Section) ตัดกับพื้นขาวส่วนอื่น
+    • หัวข้อซ้าย + คำอธิบาย + ปุ่ม View Checkpoint Categories
+    • Carousel รูปภาพหมวดจุดตรวจ 5 การ์ด เลื่อนซ้าย-ขวาด้วยลูกศร และจุด Indicator ด้านล่าง
+ปุ่ม / Action ทั้งหมด:
+    • ปุ่ม View Checkpoint Categories → ไปหน้า Services หรือ Authentication Process (Anchor เฉพาะ Checkpoint)
+    • ลูกศร ซ้าย/ขวา → เลื่อน Carousel
+    • จุด Indicator (Dot) ด้านล่าง → กดเพื่อกระโดดไปกลุ่มภาพนั้น
+Loading / Empty / Error State:
+    • Loading: Skeleton การ์ดสีเทาเข้มระหว่างโหลดภาพ
+    • รองรับ Drag/Swipe บนมือถือ
+Responsive (Mobile/Desktop): Desktop: แสดง 5 การ์ดพร้อมกัน | Mobile: แสดงทีละ 1-2 การ์ด เลื่อนด้วยนิ้ว (Swipe)
+Admin แก้ไขได้ที่: Settings > System Settings > Homepage CMS > Checkpoint Categories (จัดการหมวด, จำนวนจุดตรวจ, รูปภาพ, ลำดับ)
+
+3.5 Authentication Process (5 Steps)
+Section: Authentication Process
+วัตถุประสงค์ (Purpose): อธิบายขั้นตอนการตรวจสอบสินค้า 5 ขั้นตอนให้ลูกค้าเข้าใจก่อนตัดสินใจใช้บริการ
+ข้อมูลที่ใช้ (Data): Step 01-05: Submit Item, Inspection, Authentication, Certificate, Return Item (Icon + หัวข้อ + คำอธิบายไทยสั้นๆ ต่อ Step)
+โครงสร้างหน้า / Section:
+    • หัวข้อกึ่งกลาง AUTHENTICATION PROCESS
+    • 5 Step เรียงแนวนอน เชื่อมด้วยลูกศร ระหว่างการ์ด แต่ละการ์ดมี Icon วงกลม + เลขลำดับ + ชื่อ Step + คำอธิบาย
+ปุ่ม / Action ทั้งหมด:
+    • ไม่มีปุ่มกด (Static)
+Loading / Empty / Error State:
+    • Mobile: ลูกศรเชื่อมเปลี่ยนเป็นแนวตั้ง
+Responsive (Mobile/Desktop): Desktop: 5 คอลัมน์แนวนอน | Mobile: เรียงแนวตั้ง 1 คอลัมน์ พร้อมเส้นเชื่อมแนวตั้ง
+Admin แก้ไขได้ที่: Settings > System Settings > Homepage CMS > Process Steps
+
+3.6 Brands We Authenticate / Products We Authenticate
+Section: Brands & Products We Authenticate
+วัตถุประสงค์ (Purpose): แสดงรายชื่อแบรนด์และประเภทสินค้าที่รับตรวจ เพื่อให้ลูกค้าตรวจสอบเบื้องต้นว่าบริการครอบคลุมสินค้าของตนหรือไม่
+ข้อมูลที่ใช้ (Data): ตาราง brands (ชื่อแบรนด์, โลโก้ถ้ามี, สถานะ Active), ตาราง product_categories (ชื่อ, Icon)
+โครงสร้างหน้า / Section:
+    • กล่องซ้าย (พื้นดำ) BRANDS WE AUTHENTICATE: ช่องค้นหาแบรนด์ (Search brand...) + Grid รายชื่อแบรนด์ (Chanel, Louis Vuitton, Hermes, Dior, Gucci, Prada, Celine, Saint Laurent, Bottega Veneta, Miu Miu, Loewe, Fendi, Goyard, Balenciaga, Rimowa, Burberry, Valentino, Tod's, Chloe, & More) + ปุ่ม View All Brands
+    • กล่องขวา (พื้นดำ) PRODUCTS WE AUTHENTICATE: Grid Icon 8 ประเภท (Handbags, Wallets & Small Leather Goods, Watches, Jewelry, Sunglasses, Sneakers, Apparel, Luggage) + ปุ่ม View All Categories
+ปุ่ม / Action ทั้งหมด:
+    • ช่องค้นหาแบรนด์ → กรอง Grid แบบ Real-time (Client-side filter)
+    • คลิกชื่อแบรนด์ → ไปหน้า Services กรองตามแบรนด์ (Query Param)
+    • ปุ่ม View All Brands → หน้า Services (แสดงทุกแบรนด์)
+    • คลิก Icon ประเภทสินค้า → ไปหน้า Services กรองตามประเภท
+    • ปุ่ม View All Categories → หน้า Services (แสดงทุกประเภท)
+Validation:
+    • ช่องค้นหา: ไม่มีผลลัพธ์ → แสดงข้อความ "ไม่พบแบรนด์ที่ค้นหา"
+Loading / Empty / Error State:
+    • Loading: Skeleton Grid สีเทา
+    • Empty: หากยังไม่มีข้อมูลแบรนด์ในระบบ ซ่อน Section นี้ทั้งหมด
+Responsive (Mobile/Desktop): Desktop: 2 กล่องเรียงข้าง | Mobile: เรียงแนวตั้ง กล่อง Brand ก่อน ตามด้วย Products
+Admin แก้ไขได้ที่: Settings > Services & Pricing > Brands / Product Categories
+
+3.7 Google Reviews / Trust Signal
+Section: Trusted by Thousands
+วัตถุประสงค์ (Purpose): แสดงคะแนนรีวิวจาก Google และปุ่มวิดีโอรีวิวเพื่อเสริมความน่าเชื่อถือ
+ข้อมูลที่ใช้ (Data): คะแนนเฉลี่ยและจำนวนรีวิว (กรอกด้วยมือใน Admin หรือดึงจาก Google Business Profile ในเฟสถัดไป), ลิงก์วิดีโอรีวิว, โลโก้พาร์ทเนอร์
+โครงสร้างหน้า / Section:
+    • โลโก้ Google Reviews + คะแนน (เช่น 4.9/5 จาก 1,200+ รีวิว)
+    • ปุ่ม Video Reviews (Play Icon) → เปิด Modal วิดีโอ
+    • แถบ Our Partners: โลโก้ประเภทพาร์ทเนอร์ (Buy/Sell Store, Consignment Store, Luxury Boutique, Auction House, Online Platform)
+ปุ่ม / Action ทั้งหมด:
+    • คลิกคะแนน Google→ เปิดลิงก์ภายนอกในแท็บใหม่
+    • ปุ่ม Video Reviews → เปิด Video Modal (Embed)
+Loading / Empty / Error State:
+    • Loading Modal วิดีโอ: แสดง Spinner กึ่งกลางจนกว่าวิดีโอโหลดเสร็จ
+Responsive (Mobile/Desktop): Desktop: แสดงเป็นแถวเดียว | Mobile: แบ่งเป็น 2 แถว (คะแนนรีวิว 1 แถว, โลโก้พาร์ทเนอร์ 1 แถว เลื่อนแนวนอนได้)
+Admin แก้ไขได้ที่: Settings > System Settings > Homepage CMS > Reviews & Partners (แก้คะแนน, ลิงก์วิดีโอ, โลโก้พาร์ทเนอร์)
+
+3.8 Footer
+Section: Footer
+วัตถุประสงค์ (Purpose): แสดงข้อมูลติดต่อ ลิงก์เมนูรอง และช่องทางโซเชียล ทุกหน้าของเว็บไซต์
+ข้อมูลที่ใช้ (Data): ข้อมูลบริษัท (ที่อยู่, เบอร์โทร, อีเมล), ลิงก์เมนู Company/Services/Contact, ลิงก์ Social Media, QR Code (สำหรับ LINE OA), ปีลิขสิทธิ์
+โครงสร้างหน้า / Section:
+    • คอลัมน์ 1: Logo + Tagline VERIFY · INSPECT · ASSURE + ไอคอน Social (Instagram, LINE, Facebook)
+    • คอลัมน์ 2: COMPANY (About Us, Authentication Process, Partner Program, Contact)
+    • คอลัมน์ 3: SERVICES (Authentication Service, Certificate Verify, Re-authentication)
+    • คอลัมน์ 4: CONTACT US (เบอร์โทร, อีเมล, ที่อยู่สาขา) + QR Code Line ด้านขวาสุด
+    • แถบล่างสุด: © 2026 TRUST LAB THAILAND. ALL RIGHTS RESERVED. + ลิงก์ Privacy Policy / Terms
+TRUST LAB THAILAND operates as an independent third-party luxury authentication laboratory. We are not affiliated with, endorsed by, sponsored by, or officially associated with any luxury brand featured on this website. All trademarks, logos, and product names are the property of their respective owners and are used solely for identification and authentication purposes. Authentication conclusions are issued independently by TRUST LAB THAILAND according to our professional inspection standards and authentication protocols.
+ปุ่ม / Action ทั้งหมด:
+    • ทุกลิงก์เมนู → ไปหน้าที่เกี่ยวข้อง
+    • ไอคอน Social → เปิดลิงก์ภายนอกแท็บใหม่
+    • คลิก/สแกน QR → ไปหน้า Certificate Verify หรือ LINE OA
+Responsive (Mobile/Desktop): Desktop: 4 คอลัมน์ | Mobile: เรียงแนวตั้งทีละคอลัมน์ (Accordion หรือ Stack)
+Admin แก้ไขได้ที่: Settings > System Settings > Footer Content
+
+
+4. ระบบ Booking (Public Website)
+Booking คือกระบวนการที่ลูกค้าจองคิวตรวจสอบสินค้าล่วงหน้าผ่านเว็บไซต์ โดยไม่ต้องเดินทางมาก่อนถึงเวลานัด
+4.1 Workflow ภาพรวม
+    1. ลูกค้าเลือกสาขา (Branch)
+    2. ลูกค้าเลือกวันที่ (Date) — ระบบแสดงเฉพาะวันที่เปิดทำการและมีคิวว่าง
+    3. ลูกค้าเลือกเวลา (Time Slot) — ระบบแสดงเฉพาะช่วงเวลาที่ยังไม่เต็ม
+    4. ลูกค้าเลือกบริการ (Service): 
+    • Authentication
+บริการตรวจสอบความแท้ของสินค้าเท่านั้น
+ลูกค้าจะได้รับผลตรวจผ่านระบบ / ข้อความ / หน้า Case Result
+ยังไม่ได้รับ Certificate PDF หรือ QR Certificate
+    • Authentication + Certificate
+บริการตรวจสอบความแท้พร้อมออก Certificate
+ลูกค้าจะได้รับผลตรวจ, Certificate ID, QR Verification, หน้า Verify Online และสามารถ Download PDF ได้
+    • Certificate only (ขอย้อนหลัง)
+สำหรับลูกค้าที่เคยตรวจแบบ Authentication แล้วต้องการขอ Certificate เพิ่มภายหลัง
+ระบบต้องสามารถค้นหา Case ID เดิม และสร้าง Certificate ID ใหม่โดยอ้างอิงจากผลตรวจเดิมได้
+Business Rule สำคัญ
+    • ถ้าเลือก Authentication เท่านั้น → ไม่มี PDF Certificate
+    • ถ้าเลือก Authentication + Certificate → สร้าง Job ID และ Certificate ID
+    • ถ้าเลือก Certificate ย้อนหลัง → ต้องอ้างอิง Case ID เดิมก่อนออก Certificate
+    • Certificate Online Verification มีอายุ 6 เดือนนับจากวันที่ตรวจ
+    • ระบบ Admin ต้องสามารถเพิ่ม / แก้ไข / ปิดบริการได้ในอนาคตโดยไม่ต้องแก้ Code
+    5. ลูกค้ากรอกข้อมูลส่วนตัว: ชื่อ-นามสกุล, เบอร์โทร, อีเมล, LINE ID (ไม่บังคับ)
+    6. ลูกค้ากรอกข้อมูลสินค้าเบื้องต้น: ประเภทสินค้า, แบรนด์, รุ่น/Model (ถ้ามี)
+    7. ลูกค้าอัปโหลดรูปสินค้า (อย่างน้อย 1 รูป สูงสุด 8 รูป)
+    8. ระบบสรุปรายการและยอดชำระ (ถ้ามีค่ามัดจำ) ให้ลูกค้ายืนยัน
+    9. ลูกค้าชำระเงิน (QR PromptPay / บัตรเครดิต — ผ่าน Payment Gateway Sandbox ใน Phase 1 หรือ "ชำระที่สาขา")
+    10. ระบบออกเลข Booking ID ให้ลูกค้าทันที พร้อมหน้าสรุปการจอง
+    11. ระบบส่งแจ้งเตือนอัตโนมัติผ่าน LINE Notify/Email (เทมเพลตข้อความคงที่ใน Phase 1)
+    12. รายการ Booking ใหม่จะปรากฏในระบบหลังบ้าน (Booking List / Calendar) ทันที สถานะเริ่มต้น "รอการยืนยัน"
+4.2 หน้า Booking — ราย Step
+Step 1: เลือกสาขา
+    • Dropdown/การ์ดเลือกสาขา แสดงชื่อสาขา, ที่อยู่ย่อ, เวลาทำการ, สถานะ (เปิด/ปิดวันนี้)
+    • Validation: ต้องเลือก 1 สาขาก่อนไป Step ถัดไป (ปุ่ม "ถัดไป" Disabled จนกว่าจะเลือก)
+Step 2: เลือกวันที่และเวลา
+    • ปฏิทินแบบ Month View คล้ายที่แสดงใน Mockup Booking Calendar (Sidebar ปฏิทินสีดำ/ขาว) แต่ฝั่งลูกค้าเป็นปฏิทินอย่างง่ายให้เลือกวันเดียว
+    • วันที่ผ่านมาแล้ว หรือวันที่สาขาปิดทำการ → Disabled (สีเทาจาง กดไม่ได้)
+    • เมื่อเลือกวันที่ ระบบดึง Time Slot ว่างของสาขานั้นมาแสดงเป็นปุ่ม Time Chip (เช่น 10:00, 11:00, 13:00 ...)
+    • Time Slot ที่เต็มแล้ว (ถึงจำนวนคิวสูงสุดต่อชั่วโมงที่ตั้งค่าไว้ เบื้องต้น 30 ชิ้น/ชั่วโมง) → Disabled พร้อม Label "เต็ม"
+    • Validation: ต้องเลือกวันที่และเวลาก่อนไป Step ถัดไป
+Step 3: เลือกบริการ
+    • แสดงการ์ดบริการพร้อมราคา ดึงจากตาราง services (เช่น Authentication 1,200 บาท, Authentication + Certificate 3,200 บาท, Certificate only 2,000 บาท (ขอย้อนหลัง) ระบบคำนวณราคารวมอัตโนมัติแบบ Real-time ตาม Brand ,Category ,Service , ระดับmember
+    • Validation: ต้องเลือกอย่างน้อย 1 บริการหลัก (Authentication หรือ Authentication + Certificate)
+Step 4: กรอกข้อมูลลูกค้าและสินค้า
+ช่องข้อมูล	ประเภท	บังคับ	Validation
+ชื่อ-นามสกุล	Text	บังคับ	ห้ามว่าง, สูงสุด 100 ตัวอักษร
+เบอร์โทรศัพท์	Text/Tel	บังคับ	รูปแบบเบอร์ไทย 10 หลัก, 
+อีเมล	Email	บังคับ	รูปแบบอีเมลถูกต้อง (regex) หากกรอก
+LINE ID	Text	ไม่บังคับ	สูงสุด 50 ตัวอักษร
+ember	Text	ไม่บังคับ	สูงสุด 50 ตัวอักษร ( ถ้าพบเลขสมาชิคตรงฐานข้อมูล member  จะขึ้นส่วนลดหน้าสุดท้าย ตามระดับสมาชิค)
+ประเภทสินค้า	Dropdown	บังคับ	เลือกจากรายการ product_categories
+แบรนด์	Dropdown/Autocomplete	บังคับ	เลือกจากรายการ brands หรือพิมพ์แบรนด์อื่น (Free text ถ้าไม่พบ)
+รุ่น/Model	Text	บังคับ	สูงสุด 100 ตัวอักษร
+หมายเหตุเพิ่มเติม	Textarea	ไม่บังคับ	สูงสุด 500 ตัวอักษร
+Step 5: อัปโหลดรูปสินค้า
+    • ปุ่ม/พื้นที่ลากวาง (Drag & Drop) หรือกดเพื่อเลือกไฟล์จากเครื่อง
+    • รองรับไฟล์ .jpg .png .heic ขนาดไฟล์สูงสุด 10MB ต่อรูป
+    • จำนวนรูปขั้นต่ำ 1 รูป สูงสุด 8 รูป
+    • แสดง Thumbnail Preview พร้อมปุ่มลบ (X) แต่ละรูปหลังอัปโหลด
+    • Validation: หากไม่มีรูปเลย ปุ่ม "ถัดไป" จะ Disabled พร้อมข้อความแจ้งเตือน "กรุณาอัปโหลดรูปสินค้าอย่างน้อย 1 รูป"
+    • Error: ไฟล์เกินขนาด/ผิดประเภท → แสดงข้อความสีแดงใต้พื้นที่อัปโหลดทันที
+Step 6: ยืนยันและสรุปรายการ
+    • สรุปข้อมูลทั้งหมดจาก Step 1-5 ในหน้าเดียว (Review Page) พร้อมปุ่ม "แก้ไข" กลับไปแต่ละ Step ได้
+    • แสดงตารางสรุปค่าบริการแยกรายการ + ยอดรวมสุทธิ
+    • Checkbox ยอมรับเงื่อนไขการให้บริการ (ลิงก์ไปหน้า Terms) — บังคับติ๊กก่อนกดถัดไป
+Step 7: ชำระเงิน
+    • ตัวเลือกช่องทาง: QR PromptPay (แสดง QR ให้สแกน), บัตรเครดิต/เดบิต (ผ่าน Payment Gateway Sandbox), หรือ "ชำระเงินที่สาขา" (Pay at Store) (ช่วง Phase 1 บังคับชำระเงินที่สาขา) 
+    • หากเลือกชำระที่สาขา ระบบข้ามการตัดเงินและตั้งสถานะการชำระเป็น "รอชำระที่สาขา"
+    • หากชำระผ่าน QR/บัตร ระบบตรวจสอบสถานะการชำระเงินและอัปเดตอัตโนมัติเมื่อสำเร็จ (Phase 2)
+    • Error: ชำระเงินไม่สำเร็จ → แสดงข้อความแจ้งเตือนพร้อมปุ่ม "ลองอีกครั้ง" และตัวเลือกเปลี่ยนช่องทาง (Phase 2)
+Step 8: หน้าสำเร็จ (Booking Confirmation)
+    • แสดงเลข Booking ID (รูปแบบ TLYYMMDD-XXX เช่น TL670604-001)
+    • สรุปวันเวลา สาขา บริการ และยอดชำระ
+    • ระบบส่ง Email/LINE ยืนยันการจองอัตโนมัติทันที (เทมเพลตคงที่)
+4.3 Business Rule ของระบบ Booking
+    • 1 Time Slot จำกัดจำนวนคิวสูงสุดตามจำนวนผู้เชี่ยวชาญที่ Active ในสาขานั้น (ตั้งค่าได้ที่ Settings > Branches)
+    • ลูกค้าสามารถยกเลิก/เลื่อนนัดได้ก่อนเวลานัดอย่างน้อย 3 ชั่วโมง ผ่านลิงก์ในอีเมล/LINE ยืนยัน (Phase 1: ต้องติดต่อแอดมินหากเลยเวลาดังกล่าว)
+    • หากลูกค้าไม่มาตามนัด (No-show) เกิน 15 นาที ระบบหลังบ้านจะตั้งสถานะเป็น "ยกเลิกอัตโนมัติ" และแจ้งเตือนแอดมิน
+    • Booking ID ต้องไม่ซ้ำกันในระบบ (Unique Constraint)
+4.4 การรับงานฝั่งหลังบ้าน (เมื่อมี Booking ใหม่)
+    • รายการ Booking ใหม่ปรากฏใน Booking List และ Calendar (ดู Mockup ภาพ Booking Calendar) พร้อมสถานะ "รอการยืนยัน" (สีเหลือง/ส้ม)
+    • พนักงานหน้าสาขา (Front) หรือ Admin กดยืนยัน (Confirm) → สถานะเปลี่ยนเป็น "ยืนยันแล้ว" (สีเขียว) พร้อมระบบส่งแจ้งเตือนลูกค้าอีกครั้ง
+    • เมื่อลูกค้ามาถึงสาขาและเช็คอิน (แอดมินกดเช็คอินด้วยมือ) → งานจะถูกดึงเข้าสู่ Job Queue และมอบหมายผู้เชี่ยวชาญตามคิว
+5. Certificate Verify (Public Website)
+อ้างอิงจาก Mockup หน้า Certificate Verification — เป็นหน้าสาธารณะที่บุคคลใดก็ตามสามารถตรวจสอบความถูกต้องของใบเซอร์ได้โดยไม่ต้อง Login
+5.1 หน้ากรอกค้นหา (Verify Search)
+    • ช่องกรอก Certificate ID (เช่น TL2600001) พร้อมปุ่ม "ตรวจสอบ"
+    • Validation: ต้องกรอก Certificate ID 
+    • Loading: แสดง Spinner ระหว่างเรียก API ตรวจสอบ (ประมาณ 1-2 วินาที)
+5.2 หน้าผลลัพธ์ — กรณีพบและถูกต้อง (Authentic)
+Certificate Verify — Result: Authentic
+วัตถุประสงค์ (Purpose): แสดงผลการตรวจสอบว่าสินค้าชิ้นนี้ผ่านการรับรองจริงจาก TRUST LAB
+ผู้ใช้งาน (Users): บุคคลทั่วไป (Guest), ลูกค้า, ผู้ซื้อสินค้ามือสอง
+ข้อมูลที่ใช้ (Data): ตาราง certificates JOIN jobs, brands, product_categories, photos
+โครงสร้างหน้า / Section:
+    • Banner หัวข้อ CERTIFICATE VERIFICATION พร้อมรูปพื้นหลังสินค้า
+    • ไอคอนเครื่องหมายถูกสีเขียว + ข้อความ AUTHENTIC 
+    • คำอธิบายสั้น: ตรวจสอบโดยผู้เชี่ยวชาญ TRUST LAB ผ่านมาตรฐานกว่า 100 จุด
+    • การ์ดซ้าย: รูปสินค้าหลัก + ปุ่ม Download Certificate PDF
+    • การ์ดขวา: ตารางข้อมูล Certificate ID, Brand, Model, Category, Authentication Result, Date of Issue, Inspected By, Total Checkpoints
+    • Section Product Details: รูปสินค้าประกอบ 3 รูป (Carousel/Grid พร้อม Dot Indicator)
+    • แถบล่าง 2 กล่อง: Online Verification Valid Until (วันหมดอายุการตรวจสอบออนไลน์ 6 เดือน) และ Important Notice (ข้อจำกัดความรับผิดชอบ)
+ปุ่ม / Action ทั้งหมด:
+    • ปุ่ม Download Certificate PDF → ดาวน์โหลดไฟล์ PDF ใบเซอร์ (Watermark เลขใบเซอร์ ป้องกันการปลอมแปลง)
+    • จุด Indicator ใต้ Product Details → เปลี่ยนรูปที่แสดง
+Business Rule:
+    • ไม่แสดง Serial Number, Date Code หรือข้อมูลภายในอื่นใดในหน้า Verify สาธารณะ (แสดงเฉพาะในระบบหลังบ้านเท่านั้น)
+    • Certificate มีอายุการ "ตรวจสอบออนไลน์" 6 เดือนนับจากวันที่ตรวจ หลังจากนั้นต้องตรวจสอบใหม่
+Loading / Empty / Error State:
+    • Loading: Skeleton ระหว่างค้นหา
+    • Error: หากเซิร์ฟเวอร์ขัดข้อง แสดงข้อความ "ไม่สามารถตรวจสอบได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง"
+Responsive (Mobile/Desktop): Desktop: การ์ดข้อมูล 2 คอลัมน์ | Mobile: เรียงแนวตั้ง รูปภาพก่อน ตามด้วยตารางข้อมูล
+
+5.3 กรณีอื่น ๆ ของผลการตรวจสอบ
+กรณี	เงื่อนไข	สิ่งที่แสดงผล
+Certificate ไม่พบ (Not Found)	รหัสที่กรอกไม่ตรงกับข้อมูลในระบบ	ไอคอนเครื่องหมายคำถาม/กากบาทสีเทา + ข้อความ "ไม่พบข้อมูลใบรับรองนี้ในระบบหรือการตรวจสอบอาจหมดอายุแล้ว" + คำแนะนำตรวจสอบรหัสอีกครั้งหรือติดต่อ TRUST LAB หรือ + ปุ่ม "นัดหมายตรวจสอบใหม่" ลิงก์ไป /booking
+Certificate หมดอายุ (Expired)	เกิน 6 เดือนนับจากวันที่ตรวจ	ไอคอนเครื่องหมายคำถาม/กากบาทสีเทา + ข้อความ "ไม่พบข้อมูลใบรับรองนี้ในระบบหรือการตรวจสอบอาจหมดอายุแล้ว" + คำแนะนำตรวจสอบรหัสอีกครั้งหรือติดต่อ TRUST LAB หรือ + ปุ่ม "นัดหมายตรวจสอบใหม่" ลิงก์ไป /booking
+		
+		
+
+6. ระบบ Walk-in (Back Office)
+อ้างอิงจาก Mockup หน้า "Walk-in / New Sale" — ใช้งานโดยพนักงานหน้าสาขาสำหรับลูกค้าที่เดินเข้ามาโดยไม่ได้จองล่วงหน้า หน้าจอแบ่งเป็น 2 คอลัมน์หลัก: ฟอร์มกรอกข้อมูล (ซ้าย) และสรุปรายการ/การชำระเงิน (ขวา)
+6.1 หน้า Walk-in / New Sale
+วัตถุประสงค์ (Purpose): สร้างงานตรวจสอบใหม่สำหรับลูกค้าที่เข้ามาหน้าร้านโดยตรง ครบในหน้าเดียว (Single Page Form)
+ผู้ใช้งาน (Users): Front (พนักงานหน้าร้าน), Manager, Admin
+ข้อมูลที่ใช้ (Data): customers, jobs, services, photos, payments
+โครงสร้างหน้า / Section:
+    • Block 1: ข้อมูลลูกค้า — Radio เลือก "ลูกค้าเดิม" หรือ "ลูกค้าใหม่", ปุ่มไอคอนค้นหาลูกค้ามุมขวาบน, ช่องชื่อ-นามสกุล*, เบอร์โทรศัพท์*, LINE ID, อีเมล, ประเภทลูกค้า (ทั่วไป/สมาชิก), ช่องใส่เลขสมาชิคหรือเบอร์โทร ,หมายเหตุ 
+    • Block 2: รายการตรวจสอบ — ประเภทสินค้า*, แบรนด์*, หมวดหมู่, รุ่น/Model, สี, วัสดุ, Serial Number/Date Code, อุปกรณ์ที่มี (กล่อง/การ์ด/ถุงผ้า ฯลฯ), หมายเหตุเพิ่มเติม, พื้นที่อัปโหลดรูปสินค้า (Grid รูปพร้อมปุ่ม + เพิ่มรูป)
+    • Block 3: เลือกบริการ — การ์ดเลือกได้หลายรายการ (Authentication, Authentication + Certificate, Certificate only) พร้อมราคาแต่ละรายการ และช่องหมายเหตุสำหรับผู้เชี่ยวชาญ
+    • Block 4 (คอลัมน์ขวา): สรุปรายการและการชำระเงิน — ตารางสรุปราคาแต่ละบริการ + ยอดรวมทั้งหมด, Tab เลือกวิธีชำระ (เงินสด/บัตรเครดิต/โอนเงิน/QR PromptPay), แสดง QR เมื่อเลือกช่องทาง QR, สถานะการชำระเงิน (ชำระแล้ว/รอชำระ)
+    • Block 5 (คอลัมน์ขวา ต่อ): ข้อมูลงานที่สร้าง — Job ID (Auto), Queue No. (Auto), วันที่สร้างงาน, ผู้สร้างงาน, สถานะงาน, ผลการตรวจสอบ (เริ่มต้น "-"), Certificate ID (Auto-generate แบบรอตรวจสอบ)
+    • ปุ่มบนสุด: "ประวัติการขายล่าสุด" (ดูรายการ Walk-in ล่าสุด), "+ งานใหม่" (ล้างฟอร์มเริ่มใหม่)
+    • ปุ่มล่างสุด: "พิมพ์ใบเสร็จ/ใบรับสินค้า", "เสร็จสิ้น" (ปุ่มดำ Primary Action)
+ปุ่ม / Action ทั้งหมด:
+    • Radio ลูกค้าเดิม → เปิด Autocomplete ค้นหาจากเบอร์โทร/ชื่อ ดึงข้อมูลลูกค้าเดิมมาแสดงอัตโนมัติ
+    • ไอคอนค้นหาลูกค้า (มุมขวาบน Block 1) → เปิด Modal ค้นหาลูกค้าแบบละเอียด
+    • ปุ่ม + เพิ่มรูป → เปิดกล้อง/เลือกไฟล์ อัปโหลดได้หลายรูป พร้อมปุ่ม X ลบรายรูป
+    • การ์ดบริการ (Authentication / +Certificate / Certificate only ) → กดเลือก/ยกเลิก Toggle พร้อมอัปเดตยอดรวมฝั่งขวาแบบ Real-time
+    • Tab ช่องทางชำระเงิน (เงินสด/บัตรเครดิต/โอนเงิน/QR PromptPay) → สลับแสดงฟอร์ม/QR ตามช่องทางที่เลือก
+    • ปุ่ม พิมพ์ใบเสร็จ/ใบรับสินค้า → เปิดหน้าต่างพิมพ์ (Print Preview) รูปแบบ A4/ใบเสร็จความร้อน 80mm
+    • ปุ่ม ยกเลิก → ล้างฟอร์มทั้งหมดพร้อม Confirm Dialog "ต้องการยกเลิกรายการนี้หรือไม่"
+    • ปุ่ม สร้างงานและรับชำระเงิน / เสร็จสิ้น → บันทึกข้อมูลทั้งหมดลงระบบ, สร้าง Job ID และ Certificate ID (สถานะรอตรวจสอบ), เปลี่ยนหน้าจอเป็นสถานะ "ชำระเงินแล้ว" พร้อมปุ่มดาวน์โหลด/พิมพ์
+Validation:
+    • ชื่อ-นามสกุล, เบอร์โทรศัพท์: บังคับกรอก, เบอร์โทร 10 หลักรูปแบบไทย
+    • ประเภทสินค้า, แบรนด์: บังคับเลือก
+    • ต้องเลือกบริการอย่างน้อย 1 รายการก่อนกดสร้างงาน
+    • ต้องอัปโหลดรูปสินค้าอย่างน้อย 1 รูปก่อนกดสร้างงาน
+    • หากเลือกวิธีชำระ QR/บัตรเครดิต ต้องยืนยันสถานะ "ชำระเงินแล้ว" ก่อนกดเสร็จสิ้น (ระบบสามารถกดยืนยันด้วยมือได้ในกรณี Manual)
+Business Rule:
+    • Job ID สร้างอัตโนมัติรูปแบบ TL-JOB-YYMMDD-XXX เรียงตามลำดับต่อวัน
+    • Certificate ID สร้างพร้อมกับ Job หากมีการเลือกบริการ Certificate ตั้งแต่ขั้นตอนนี้ แต่สถานะเป็น "รอตรวจสอบ" จนกว่าผู้เชี่ยวชาญจะตรวจและอนุมัติผลจริง และ ID ต้องเป็นคนละตัวกับ Job ID 
+    • Queue No. สร้างอัตโนมัติต่อเนื่องตามสาขาและวัน (เช่น A012)
+    • เมื่อกด "เสร็จสิ้น" งานจะถูกส่งเข้าคิว Jobs (In Progress) ให้ผู้เชี่ยวชาญที่ว่างที่สุดหรือเลือกเองในสาขานั้น
+Loading / Empty / Error State:
+    • Loading: ปุ่ม "สร้างงานและรับชำระเงิน" แสดง Spinner และ Disabled ระหว่างบันทึกข้อมูล
+    • Error: หากบันทึกไม่สำเร็จ (เช่น เน็ตหลุด) แสดง Toast สีแดงมุมขวาบน "บันทึกไม่สำเร็จ กรุณาลองใหม่" โดยไม่ล้างข้อมูลที่กรอกไว้
+    • Empty: ก่อนเลือกลูกค้าเดิม/กรอกข้อมูล ฟอร์มทั้งหมดว่างพร้อม Placeholder ตัวอย่าง
+Responsive (Mobile/Desktop): ออกแบบเพื่อใช้งานบน Desktop/Tablet หน้าร้านเป็นหลัก (ความละเอียดขั้นต่ำ 1024px) กรณีจอเล็กกว่านี้ Layout ปรับเป็น 1 คอลัมน์ สรุปรายการเลื่อนไปแสดงด้านล่างสุดแทน
+Admin แก้ไขได้ที่: Settings > Services & Pricing (ราคาบริการที่แสดงในหน้านี้ดึงจากส่วนนี้โดยตรง)
+
+
+7. ระบบ Dashboard (Back Office)
+อ้างอิงจาก Mockup หน้า Booking Calendar ซึ่งแสดงรูปแบบ Card สรุปตัวเลขด้านบน — Dashboard หลักใช้โครงสร้างเดียวกันแต่ขยายเป็นภาพรวมทั้งระบบ
+7.1 Admin Dashboard
+วัตถุประสงค์ (Purpose): ให้ผู้บริหาร/แอดมินเห็นภาพรวมการดำเนินงานประจำวันได้ในหน้าเดียว ไม่ต้องเข้าไปดูทีละเมนู
+ผู้ใช้งาน (Users): Admin, Manager
+ข้อมูลที่ใช้ (Data): Aggregate จากตาราง bookings, jobs, certificates, customers, payments (คำนวณ Real-time หรือ Cache รายชั่วโมง)
+โครงสร้างหน้า / Section:
+    • แถบ Filter บนสุด: เลือกสาขา (ทั้งหมด/รายสาขา), เลือกช่วงวันที่ (วันนี้/สัปดาห์นี้/เดือนนี้/กำหนดเอง)
+    • การ์ดสรุปตัวเลข (KPI Cards) 6 การ์ด: Booking วันนี้, กำลังตรวจ (In Progress), เสร็จแล้ว (Completed), รายได้วันนี้, ลูกค้าใหม่, Certificate วันนี้ — แต่ละการ์ดมี Icon + ตัวเลข + Label ตามสไตล์การ์ดใน Mockup Booking Calendar
+    • กราฟรายได้ (Line/Bar Chart) เปรียบเทียบย้อนหลัง 7/30 วัน
+    • กราฟสัดส่วนบริการ (Pie/Donut Chart): Authentication vs Authentication+Certificate vs Certificate only
+    • ตาราง Recent Activity: รายการล่าสุด (Booking ใหม่, งานตรวจเสร็จ, Certificate ออกใหม่, สมาชิกใหม่) พร้อม Timestamp
+    • ส่วน Quick Action: ปุ่มลัดไปหน้าที่ใช้บ่อย (+ สร้าง Walk-in, + สร้าง Booking, ดู Jobs ที่รอตรวจ)
+ปุ่ม / Action ทั้งหมด:
+    • การ์ด KPI แต่ละใบ → คลิกแล้วไปหน้ารายการที่เกี่ยวข้อง (เช่น คลิก "กำลังตรวจ" → ไปหน้า Jobs In Progress)
+    • Dropdown Filter สาขา/ช่วงวันที่ → รีเฟรชข้อมูลทั้งหน้าแบบ Real-time
+    • Quick Action ปุ่มต่างๆ → ไปหน้าที่เกี่ยวข้องโดยตรง
+Loading / Empty / Error State:
+    • Loading: การ์ดและกราฟแสดง Skeleton สีเทาจนกว่าข้อมูลจะโหลดเสร็จ
+    • Empty: หากยังไม่มีข้อมูลในช่วงที่เลือก (เช่น สาขาใหม่ยังไม่มีประวัติ) แสดงข้อความ "ยังไม่มีข้อมูลในช่วงเวลานี้" แทนกราฟ
+Responsive (Mobile/Desktop): Desktop: การ์ด KPI เรียง 3x2 หรือ 6 คอลัมน์ | Tablet: 2 คอลัมน์ | Mobile: 1 คอลัมน์ เลื่อนแนวตั้ง กราฟปรับเป็น Full-width
+Admin แก้ไขได้ที่: ไม่มีการแก้ไขเนื้อหา (เป็นหน้าแสดงผลข้อมูลอัตโนมัติทั้งหมด)
+
+
+8. หน้า Jobs (In Progress) — รายการงานของฉัน
+Jobs In Progress
+วัตถุประสงค์ (Purpose): แสดงรายการงานที่ผู้เชี่ยวชาญได้รับมอบหมายและยังตรวจสอบไม่เสร็จ
+ผู้ใช้งาน (Users): Expert, Manager (ดูภาพรวมทุกคน), Admin
+ข้อมูลที่ใช้ (Data): jobs (สถานะ = กำลังตรวจ), customers, product_categories, brands
+โครงสร้างหน้า / Section:
+    • รายการ์ด/ตารางงาน: Job ID, Queue No., ชื่อลูกค้า, แบรนด์/รุ่นสินค้า, ช่องทาง (Booking/Walk-in), เวลาที่รับงาน, สถานะย่อย (รอเริ่มตรวจ/กำลังตรวจ/รอส่งอนุมัติ)
+    • ตัวกรอง: สาขา, ผู้เชี่ยวชาญ (เฉพาะ Manager/Admin), ประเภทสินค้า, ช่วงวันที่
+ปุ่ม / Action ทั้งหมด:
+    • คลิกที่งาน → เข้าสู่หน้า Checklist ของงานนั้น
+    • ปุ่ม Filter/Reset Filter
+Loading / Empty / Error State:
+    • Empty: หากไม่มีงานค้าง แสดงภาพประกอบ + ข้อความ "ไม่มีงานที่รอดำเนินการ"
+    • Loading: Skeleton รายการ
+Responsive (Mobile/Desktop): Desktop: ตาราง | Mobile: แสดงเป็น Card List แนวตั้ง
+
+    • เมื่อผลสรุปคือ "ของปลอม" ระบบจะไม่อนุญาตให้ออก Certificate ประเภท Authentic \
+Loading / Empty / Error State:
+    • Loading: Auto-save แสดงไอคอนหมุนเล็กๆ มุมขวาบนขณะบันทึก
+    • Error: หากอัปโหลดรูปไม่สำเร็จ แสดง Error ใต้รูปนั้นพร้อมปุ่ม Retry
+Responsive (Mobile/Desktop): Desktop: แสดง Checklist แบบ 2 คอลัมน์ (รายการซ้าย, รูป/สรุปขวา) | Mobile/Tablet: เรียงแนวตั้งทีละหมวด แบบ Accordion
+
+8.3 หน้า Completed Jobs
+Completed Jobs
+วัตถุประสงค์ (Purpose): แสดงประวัติงานที่ตรวจสอบเสร็จสิ้นแล้วทั้งหมด สำหรับค้นหาและอ้างอิงย้อนหลัง
+ผู้ใช้งาน (Users): Expert (เห็นเฉพาะงานตัวเอง), Manager/Admin (เห็นทั้งหมด)
+ข้อมูลที่ใช้ (Data): jobs (สถานะ = เสร็จสิ้น) JOIN certificates
+โครงสร้างหน้า / Section:
+    • ตาราง/รายการงานเสร็จแล้ว พร้อมผลสรุป (แท้/ปลอม), วันที่เสร็จ, ผู้ตรวจ, ลิงก์ไปยัง Certificate ที่เกี่ยวข้อง
+    • ช่องค้นหาด้วย Job ID/ชื่อลูกค้า/Certificate ID
+ปุ่ม / Action ทั้งหมด:
+    • คลิกแถว → ดูรายละเอียดผลตรวจสอบแบบอ่านอย่างเดียว (Read-only View ของ Checklist)
+    • ปุ่มลิงก์ไปหน้า Certificate ที่ออกจากงานนี้
+Loading / Empty / Error State:
+    • Empty: "ยังไม่มีงานที่เสร็จสมบูรณ์"
+    • Loading: Skeleton ตาราง
+Responsive (Mobile/Desktop): เหมือนหน้า Jobs In Progress
+
+
+9. Certificate Management (Back Office)
+อ้างอิงจาก Mockup หน้า Certificate Detail — ใช้จัดการใบเซอร์หลังผลตรวจสอบได้รับการอนุมัติแล้ว
+9.1 หน้า Certificate Detail
+วัตถุประสงค์ (Purpose): ดู แก้ไข ออก และจัดการใบรับรองความแท้ของสินค้าแต่ละชิ้น
+ผู้ใช้งาน (Users): Manager, Admin (สร้าง/ยกเลิก/ออกใหม่), Front (ดูและส่งให้ลูกค้า)
+ข้อมูลที่ใช้ (Data): certificates JOIN jobs, customers, photos, services, payments
+โครงสร้างหน้า / Section:
+    • การ์ดบนซ้าย: Certificate ID, สถานะ (ออกใบแล้ว/รอตรวจสอบ/ยกเลิก), ผลตรวจสอบ (แท้/ของปลอม), Job ID, วันที่ออกใบเซอร์, ผู้เชี่ยวชาญผู้ตรวจ, สาขาที่ตรวจ
+    • การ์ดขวาบน: Preview ใบเซอร์ (ตัวอย่างจริงตามฟอร์แมต PDF) — โลโก้, CERTIFICATE OF AUTHENTICITY, Certificate ID, Brand, Model, Serial Number, Date, ลายเซ็นผู้เชี่ยวชาญ, QR Code มุมขวาล่าง
+    • ส่วนข้อมูลสินค้า: รูปหลัก + ตาราง ประเภทสินค้า, แบรนด์, รุ่น/Model, สี, วัสดุ, Serial Number, Date Code, อุปกรณ์ที่มี, หมายเหตุ
+    • ส่วนรูปภาพสินค้า (จากการตรวจสอบ): Grid รูปทั้งหมดที่ถ่ายระหว่างตรวจ (ไม่จำกัดจำนวน เลื่อนดูได้)
+    • ส่วนผลการตรวจสอบ: กล่องสรุปผล (แท้/ของปลอม) พร้อมคำอธิบายสั้น และตารางรายการบริการ+ราคารวม
+    • Timeline สถานะงาน (Stepper แนวนอน): สร้างงาน → รอการชำระเงิน → ชำระเงินแล้ว → กำลังตรวจสอบ → ตรวจสอบเสร็จสิ้น → ออกใบเซอร์แล้ว พร้อม Timestamp แต่ละขั้น
+    • การ์ดขวา: จัดการใบเซอร์ (ปุ่ม พิมพ์ใบเซอร์, ดาวน์โหลด PDF, ส่งให้ลูกค้า Email/LINE, คัดลอกลิงก์ตรวจสอบ, ยกเลิกใบเซอร์)
+    • การ์ดขวาล่าง: ประวัติการส่งใบเซอร์ (Log ว่าส่งให้ใคร ช่องทางไหน เวลาใด)
+ปุ่ม / Action ทั้งหมด:
+    • ปุ่ม พิมพ์ใบเซอร์ → เปิด Print Preview รูปแบบ A4
+    • ปุ่ม ดาวน์โหลด PDF → สร้างและดาวน์โหลดไฟล์ PDF (ใส่ QR Code และลายน้ำป้องกันการปลอมแปลง)
+    • ปุ่ม ส่งให้ลูกค้า (Email/LINE) → เปิด Modal เลือกช่องทาง + กรอก/ยืนยันอีเมลหรือ LINE ID ปลายทาง แล้วบันทึก Log การส่ง
+    • ปุ่ม คัดลอกลิงก์ตรวจสอบ → คัดลอก URL หน้า Verify พร้อม Certificate ID ไปยัง Clipboard
+    • ปุ่ม ยกเลิกใบเซอร์ → เปิด Confirm Dialog ให้ระบุเหตุผล แล้วเปลี่ยนสถานะเป็น Revoked (มีผลทันทีต่อหน้า Verify สาธารณะ)
+    • ปุ่ม ออกใบใหม่ (Reissue) → สร้าง Certificate ใหม่อ้างอิงจาก Job เดิม กรณีข้อมูลผิดพลาดหรือใบเซอร์เดิมชำรุด/สูญหาย (ใบเก่าจะถูกยกเลิกอัตโนมัติ)
+Validation:
+    • ปุ่มออกใบเซอร์/ดาวน์โหลด PDF จะ Disabled หากงานตรวจสอบยังไม่เสร็จสมบูรณ์หรือยังไม่ได้รับการอนุมัติ
+    • การยกเลิกใบเซอร์บังคับกรอกเหตุผล (Textarea) ก่อนยืนยัน
+Business Rule:
+    • Certificate ID ต้องไม่ซ้ำกันในระบบ (Unique) ตามที่ตกลงกับทีมพัฒนา (อาจจะกรอกมืออ้างอิงตาม พวงกุญแจคล้องที่ทำมาแบบสุ่มเลขแล้ว)
+    • QR Code ใช้สำหรับ Verify เท่านั้น ไม่สามารถใช้แก้ไขข้อมูลใดๆ ผ่าน QR ได้
+    • Certificate มีอายุการตรวจสอบออนไลน์ 6 เดือนนับจากวันที่ออกใบ เมื่อครบกำหนดหน้า Verify จะขึ้นสถานะ Expired อัตโนมัติพร้อมคำแนะนำให้ตรวจสอบใหม่
+    • การยกเลิก/ออกใหม่ ทุกครั้งต้องมีการบันทึก Log ผู้ดำเนินการและเหตุผลเพื่อการตรวจสอบย้อนหลัง (Audit Trail)
+Loading / Empty / Error State:
+    • Loading: ระหว่างสร้าง PDF แสดง Spinner บนปุ่มดาวน์โหลด
+    • Error: หากส่งอีเมล/LINE ไม่สำเร็จ แสดง Toast แดง พร้อมปุ่มลองส่งใหม่
+Responsive (Mobile/Desktop): Desktop: 2 คอลัมน์ตาม Mockup | Mobile: เรียงคอลัมน์เดียว โดย Preview ใบเซอร์อยู่บนสุด ตามด้วยข้อมูลสินค้าและปุ่มจัดการ
+
+
+10. ระบบ Membership (Back Office)
+อ้างอิงจาก Mockup หน้า Membership — จัดการระดับสมาชิกและเครดิตของลูกค้า
+10.1 ระดับสมาชิก Phase 1 (5 Tiers)
+ระดับ	ค่าสมัคร	สิทธิประโยชน์หลัก
+Silver	ฟรี (ตลอดชีพ)	รับโปรโมชั่นสะสมแต้มและสิทธิพิเศษสำหรับสมาชิก โปรโมชั่นช่วงพิเศษ
+Certificate Service: 2,000 THB / Item
+Platinum	ซื้อเครดิตตรวจ 3,000 THB ขึ้นไป	ส่วนลดค่าบริการ 5%  (ตลอดอายุสมาชิก 1 ปี)
+รับโปรโมชั่นและสิทธิพิเศษสำหรับสมาชิก
+Certificate Service: 1,500 THB / Item
+Gold	เครดิต 10,000  THB	ส่วนลดค่าบริการ 15% (ตลอดอายุสมาชิก 1 ปี)
+รับโปรโมชั่นและสิทธิพิเศษสำหรับสมาชิก
+Certificate Service: 1,200 THB / Item
+Partner	ซื้อเครดิตตรวจ 20000 THB	ราคา Partner Rate
+(เมื่อซื้อเครดิตตรวจขั้นต่ำ 20,000 THB)  (ตลอดอายุสมาชิก 1 ปี)
+Certificate Service: 1,000 THB / Item
+Corporate	รอพัฒนา	รอพัฒนา
+หมายเหตุ: ตัวเลขสิทธิประโยชน์และราคาข้างต้นอ้างอิงจาก Mockup หน้า Membership เป็นค่าตั้งต้น (Default Config) ทีมพัฒนาต้องออกแบบให้แอดมินแก้ไขตัวเลขเหล่านี้ได้เองทั้งหมดผ่านหน้า Settings โดยไม่ต้องแก้โค้ด
+10.2 หน้า Membership — องค์ประกอบ
+หน้า Membership
+วัตถุประสงค์ (Purpose): ภาพรวมสมาชิกทั้งหมด จัดการแพ็กเกจ และดูรายละเอียดสมาชิกรายบุคคล
+ผู้ใช้งาน (Users): Admin, Manager, Front (ดูข้อมูล/สมัครสมาชิกให้ลูกค้า)
+ข้อมูลที่ใช้ (Data): memberships, membership_tiers, credit_transactions, customers
+โครงสร้างหน้า / Section:
+    • การ์ดสรุปบนสุด 4 ใบ: สมาชิกทั้งหมด, สมาชิกปัจจุบัน (Active), สมาชิกหมดอายุ, รายได้จากสมาชิกปีนี้
+    • Grid การ์ดแพ็กเกจสมาชิก 5 ใบ (Silver/Platinum/Gold/Partner/Corporate) แต่ละใบแสดงชื่อระดับ, ราคา, รายการสิทธิประโยชน์ (Checklist), จำนวนสมาชิกปัจจุบันในระดับนั้น
+    • ตาราง "รายชื่อสมาชิกล่าสุด": ชื่อสมาชิก, แพ็กเกจ, สมาชิกตั้งแต่, วันหมดอายุ, เครดิตคงเหลือ, สถานะ (ใช้งานอยู่/หมดอายุ), เมนูจัดการ (ดู/แก้ไข/เพิ่มเติม)
+    • การ์ดขวา "ข้อมูลสมาชิก" (แสดงเมื่อเลือกแถวในตาราง): รูปโปรไฟล์, ชื่อ, Badge ระดับ, เบอร์โทร, อีเมล, วันที่เป็นสมาชิก, วันหมดอายุ (พร้อมนับถอยหลังจำนวนวัน), เครดิตคงเหลือ, คะแนนสะสม, ส่วนลดค่าใบเซอร์, สิทธิ์ Express คงเหลือ, ปุ่ม "ดูประวัติการใช้บริการ"
+ปุ่ม / Action ทั้งหมด:
+    • ปุ่ม + สร้างสมาชิก → เปิดฟอร์ม/Modal เลือกลูกค้า (ค้นหาจากฐาน Customer หรือสร้างใหม่) + เลือกระดับ + วิธีชำระ
+    • ปุ่ม + แพ็กเกจสมาชิก → เปิดฟอร์มสร้าง/แก้ไขระดับสมาชิกใหม่ (สำหรับ Admin เท่านั้น)
+    • ไอคอนดวงตา (แถวตาราง) → เปิดหน้ารายละเอียดสมาชิก
+    • ไอคอนดินสอ (แถวตาราง) → แก้ไขข้อมูลสมาชิก/ต่ออายุ/อัปเกรดระดับ
+    • เมนู 3 จุด (แถวตาราง) → ตัวเลือกเพิ่มเติม: เติมเครดิต, พักสมาชิกภาพ, ยกเลิกสมาชิกภาพ
+    • ปุ่ม ดูประวัติการใช้บริการ (การ์ดขวา) → ไปหน้าประวัติการตรวจสอบของลูกค้ารายนี้
+    • ปุ่ม ดูสมาชิกทั้งหมด (ท้ายตาราง) → ไปหน้ารายชื่อสมาชิกแบบเต็ม พร้อมตัวกรอง/ค้นหา/Export
+Validation:
+    • สร้างสมาชิกต้องเลือกลูกค้าและระดับสมาชิกก่อนบันทึก
+    • การเติมเครดิตต้องกรอกจำนวนเงินมากกว่า 0
+Business Rule:
+    • สมัครสมาชิก (สมัครสมาชิก) — บันทึกวันเริ่มต้นและวันหมดอายุอัตโนมัติตามรอบของแพ็กเกจ (เช่น 1 ปี)
+    • เติมเครดิต (เติมเครดิต) — เพิ่มยอดเครดิตคงเหลือ พร้อมบันทึก Transaction (วันที่, จำนวนเงิน, ช่องทางชำระ, ผู้ทำรายการ)
+    • ใช้เครดิต (ใช้เครดิต) — หักยอดเครดิตอัตโนมัติเมื่อลูกค้าเลือกชำระด้วยเครดิตในหน้า Walk-in/Booking หากเครดิตไม่พอ ระบบต้องแจ้งเตือนและให้เลือกช่องทางอื่นเสริม
+    • ประวัติการใช้เครดิต และ ประวัติการตรวจ ต้องดูย้อนหลังได้ทั้งหมดแบบไม่จำกัดช่วงเวลา
+    • เมื่อสมาชิกภาพหมดอายุ ระบบเปลี่ยนสถานะเป็น "หมดอายุ" อัตโนมัติ และสิทธิประโยชน์ (ส่วนลด/คะแนน) จะถูกระงับจนกว่าจะต่ออายุ (เครดิตคงเหลือยังคงอยู่ไม่หายไปเว้นแต่ระบุเป็นเครดิตแบบมีอายุ)
+Loading / Empty / Error State:
+    • Loading: Skeleton การ์ดและตาราง
+    • Empty: "ยังไม่มีสมาชิกในระบบ" พร้อมปุ่ม + สร้างสมาชิก
+Responsive (Mobile/Desktop): Desktop: การ์ดแพ็กเกจ 5 คอลัมน์ | Tablet: 2-3 คอลัมน์ | Mobile: 1 คอลัมน์เลื่อนแนวนอนแบบ Carousel, ตารางสมาชิกปรับเป็น Card List
+Admin แก้ไขได้ที่: Settings > Services & Pricing > Membership Tiers (แก้ไขส่วนลด,แก้ไขราคา certificate, สิทธิประโยชน์, ส่วนลดพิเศษ,)
+
+
+11. Customer Management (Back Office)
+หน้า Customers
+วัตถุประสงค์ (Purpose): ศูนย์กลางข้อมูลลูกค้าทั้งหมด ทั้งลูกค้าทั่วไปและสมาชิก ใช้ค้นหา/แก้ไข/ดูประวัติ
+ผู้ใช้งาน (Users): Admin, Manager, Front
+ข้อมูลที่ใช้ (Data): customers, memberships, jobs, certificates, credit_transactions
+โครงสร้างหน้า / Section:
+    • แถบค้นหาบนสุด: ค้นหาด้วยชื่อ/เบอร์โทร/อีเมล/LINE ID
+    • ตัวกรอง: ประเภทลูกค้า (ทั่วไป/สมาชิก), ระดับสมาชิก, สาขาที่ใช้บริการบ่อย, Tag
+    • ตารางรายชื่อลูกค้า: ชื่อ-นามสกุล, เบอร์โทร, ระดับสมาชิก (Badge), จำนวนครั้งที่ใช้บริการ, ยอดใช้จ่ายสะสม, วันที่มาล่าสุด, Tag, เมนูจัดการ
+    • หน้ารายละเอียดลูกค้า (คลิกจากตาราง): ข้อมูลส่วนตัว, ข้อมูลสมาชิก/เครดิตคงเหลือ, ประวัติการตรวจสอบทั้งหมด (ตาราง Job/Certificate), หมายเหตุภายใน (เฉพาะพนักงานเห็น), Tag ที่ติดไว้ (เช่น VIP, ลูกค้าประจำ, เคยมีปัญหา)
+ปุ่ม / Action ทั้งหมด:
+    • ปุ่ม + เพิ่มลูกค้า → เปิดฟอร์มกรอกข้อมูลลูกค้าใหม่ (ชื่อ, เบอร์โทร*, อีเมล, LINE ID, ที่อยู่)
+    • ไอคอนดินสอ → แก้ไขข้อมูลลูกค้า
+    • ปุ่มดูประวัติการตรวจ/ประวัติ Certificate → แสดงตารางย้อนหลังทั้งหมดของลูกค้ารายนั้น
+    • ปุ่มเพิ่ม Tag → เลือกจาก Tag ที่มีอยู่หรือสร้างใหม่ (Free text)
+    • ปุ่ม Export รายชื่อลูกค้า → ดาวน์โหลด Excel
+Validation:
+    • เบอร์โทรศัพท์บังคับกรอกและห้ามซ้ำกับลูกค้าเดิมในระบบ (ตรวจสอบก่อนบันทึก แจ้งเตือนหากซ้ำ)
+Business Rule:
+    • ลูกค้า 1 คน ผูกกับเบอร์โทร 1 เบอร์เป็นหลัก (Unique key) เพื่อป้องกันข้อมูลซ้ำซ้อน
+    • ประวัติการตรวจสอบและ Certificate ทั้งหมดของลูกค้าต้องเชื่อมโยงอัตโนมัติทันทีที่มีการสร้าง Job ใหม่ภายใต้เบอร์โทร/รหัสลูกค้าเดียวกัน
+Loading / Empty / Error State:
+    • Empty: "ยังไม่มีข้อมูลลูกค้า"
+    • Loading: Skeleton ตาราง
+Responsive (Mobile/Desktop): Desktop: ตารางเต็ม | Mobile: Card List
+
+
+12. Reports (Back Office)
+หน้า Reports
+วัตถุประสงค์ (Purpose): สรุปผลการดำเนินงานเป็นรายงานที่พิมพ์/ส่งออกได้ สำหรับใช้บริหารและปิดบัญชี
+ผู้ใช้งาน (Users): Admin, Manager
+ข้อมูลที่ใช้ (Data): bookings, jobs, certificates, memberships, payments
+โครงสร้างหน้า / Section:
+    • แถบเลือกประเภทรายงาน (Tab): Booking Report, Revenue Report, Authentication Report, Certificate Report, Membership Report
+    • ตัวกรองร่วมทุกรายงาน: ช่วงวันที่, สาขา, พนักงาน/ผู้เชี่ยวชาญ (ถ้าเกี่ยวข้อง)
+    • ตารางข้อมูลตามประเภทรายงานที่เลือก พร้อมยอดรวมท้ายตาราง
+    • กราฟสรุปประกอบ (แนวโน้มรายวัน/รายเดือน) เหนือหรือข้างตาราง
+ปุ่ม / Action ทั้งหมด:
+    • ปุ่ม Export Excel → ดาวน์โหลดไฟล์ .xlsx ตามข้อมูลที่กรองไว้
+    • ปุ่ม Export PDF → สร้างรายงาน PDF พร้อม Header/Footer บริษัท
+    • ปุ่ม พิมพ์ (Print) → เปิด Print Preview โดยตรง
+Loading / Empty / Error State:
+    • Loading: Skeleton ระหว่างประมวลผลรายงาน (แสดง Progress หากข้อมูลจำนวนมาก)
+    • Empty: "ไม่พบข้อมูลในช่วงเวลาที่เลือก"
+Responsive (Mobile/Desktop): Desktop: ตารางเต็ม + กราฟ | Mobile: กราฟก่อน ตามด้วยตารางเลื่อนแนวนอน (Horizontal Scroll)
+
+12.1 รายละเอียดรายงานแต่ละประเภท
+ประเภทรายงาน	ข้อมูลที่แสดง
+Booking Report	จำนวน Booking แยกตามสถานะ (รอยืนยัน/ยืนยันแล้ว/ยกเลิก/No-show), แยกตามสาขาและช่วงเวลา
+Revenue Report	รายได้รวม แยกตามบริการ (Authentication/Certificate/Express), ช่องทางชำระเงิน, สาขา, เปรียบเทียบช่วงเวลา
+Authentication Report	จำนวนงานตรวจสอบ แยกตามผลลัพธ์ (แท้/ปลอม/ไม่สามารถสรุปผล), แยกตามผู้เชี่ยวชาญและประเภทสินค้า
+Certificate Report	จำนวนใบเซอร์ที่ออก/ยกเลิก/หมดอายุ ในแต่ละช่วงเวลา
+Membership Report	จำนวนสมาชิกใหม่/ต่ออายุ/หมดอายุ แยกตามระดับ, ยอดเติมเครดิตและใช้เครดิตรวม
+
+13. Users & Permissions (Back Office)
+หน้า Users
+วัตถุประสงค์ (Purpose): จัดการบัญชีผู้ใช้งานระบบหลังบ้านและกำหนดสิทธิ์การเข้าถึงตามตำแหน่งงาน
+ผู้ใช้งาน (Users): Admin เท่านั้น
+ข้อมูลที่ใช้ (Data): users, roles, permissions, branches
+โครงสร้างหน้า / Section:
+    • ตารางรายชื่อผู้ใช้งาน: ชื่อ, ตำแหน่ง (Role), สาขาที่สังกัด, สถานะ (Active/Inactive), วันที่เข้าใช้งานล่าสุด
+    • ฟอร์มสร้าง/แก้ไขผู้ใช้งาน: ชื่อ-นามสกุล, อีเมล/Username, รหัสผ่าน (Auto-generate หรือกำหนดเอง), Role, สาขาที่สังกัด, รูปโปรไฟล์
+    • หน้าจัดการสิทธิ์ (Role Permission Matrix): ตาราง Role x เมนู แสดง Checkbox ว่าตำแหน่งนั้นเห็น/ใช้งานเมนูใดได้บ้าง (ดู/แก้ไข/ลบ)
+ปุ่ม / Action ทั้งหมด:
+    • ปุ่ม + เพิ่มผู้ใช้งาน
+    • ไอคอนดินสอ → แก้ไขข้อมูล/รีเซ็ตรหัสผ่าน
+    • ปุ่ม Toggle Active/Inactive → ระงับการใช้งานบัญชีทันทีโดยไม่ต้องลบ
+    • ปุ่มบันทึก Permission Matrix
+Validation:
+    • อีเมล/Username ห้ามซ้ำในระบบ
+    • รหัสผ่านขั้นต่ำ 8 ตัวอักษร มีตัวเลขและตัวอักษรผสมกัน
+Business Rule:
+    • 1 ผู้ใช้งานมีได้ 1 Role หลัก
+    • Admin เท่านั้นที่สามารถเข้าหน้า Users, Services & Pricing, Branches, System Settings ได้
+    • Expert มองเห็นเฉพาะเมนู Authentication และงานของตัวเอง
+    • Front มองเห็นเมนู Booking & Queue, Walk-in, Customer เท่านั้น
+Loading / Empty / Error State:
+    • Empty: "ยังไม่มีผู้ใช้งานในระบบ (นอกจาก Admin เริ่มต้น)"
+Responsive (Mobile/Desktop): Desktop: ตาราง + Matrix เต็ม | Mobile: Card List และ Matrix ปรับเป็น Accordion ต่อ Role
+
+13.1 ตำแหน่งงานและสิทธิ์การเข้าถึง (Role Matrix สรุป)
+เมนู	Admin	Manager	Expert	Front
+Dashboard	เต็ม	เต็ม	-	-
+Booking & Queue (Calendar/List/Walk-in/Queue)	เต็ม	เต็ม	ดูอย่างเดียว	เต็ม
+Jobs  / Completed Jobs	เต็ม	เต็ม	เฉพาะงานตนเอง	เต็ม
+Certificate / QR Verification	เต็ม	เต็ม	ดูอย่างเดียว	เต็ม
+Customer / Membership	เต็ม	เต็ม	-	เต็ม
+Reports / Analytics	เต็ม	เต็ม	-	-
+Users / Services & Pricing / Branches / System Settings	เต็ม	-	-	-
+
+14. Database Design
+โครงสร้างตารางหลักของระบบ Phase 1 ออกแบบให้รองรับความสัมพันธ์ระหว่าง Booking/Walk-in → Job → Certificate → Customer → Membership ได้ครบวงจร โดยยังไม่ผูกกับ API ภายนอกใดๆ
+branches  —  สาขา
+Field	Datatype	Key	Relationship / คำอธิบาย
+branch_id	INT	PK	-
+branch_name	VARCHAR(100)	-	ชื่อสาขา
+address	TEXT	-	ที่อยู่
+phone	VARCHAR(20)	-	-
+open_time / close_time	TIME	-	เวลาทำการ
+max_slot_per_hour	INT	-	จำนวนคิวสูงสุดต่อชั่วโมง
+status	ENUM	-	active / inactive
+users  —  ผู้ใช้งานระบบหลังบ้าน
+Field	Datatype	Key	Relationship / คำอธิบาย
+user_id	INT	PK	-
+full_name	VARCHAR(100)	-	-
+email / username	VARCHAR(100)	Unique	-
+password_hash	VARCHAR(255)	-	เข้ารหัสด้วย bcrypt
+role_id	INT	FK	อ้างอิงตาราง roles
+branch_id	INT	FK	อ้างอิงตาราง branches
+status	ENUM	-	active / inactive
+roles  —  ตำแหน่งงานและสิทธิ์
+Field	Datatype	Key	Relationship / คำอธิบาย
+role_id	INT	PK	-
+role_name	VARCHAR(50)	-	Admin / Manager / Expert / Front
+permissions_json	JSON	-	เก็บสิทธิ์การเข้าถึงเมนูแบบละเอียด
+customers  —  ลูกค้า
+Field	Datatype	Key	Relationship / คำอธิบาย
+customer_id	INT	PK	-
+full_name	VARCHAR(100)	-	-
+phone	VARCHAR(20)	Unique	-
+email	VARCHAR(100)	-	-
+line_id	VARCHAR(50)	-	-
+customer_type	ENUM	-	ทั่วไป / สมาชิก
+note	TEXT	-	หมายเหตุภายใน
+tags	VARCHAR(255)	-	เก็บ Tag คั่นด้วยคอมม่า หรือแยกตาราง customer_tags
+created_at	DATETIME	-	-
+bookings  —  การจองคิวออนไลน์
+Field	Datatype	Key	Relationship / คำอธิบาย
+booking_id	VARCHAR(20)	PK	รูปแบบ TLYYMMDD-XXX
+customer_id	INT	FK	อ้างอิง customers
+branch_id	INT	FK	อ้างอิง branches
+booking_date	DATE	-	-
+time_slot	TIME	-	-
+status	ENUM	-	รอการยืนยัน/ยืนยันแล้ว/ยกเลิก/No-show/เสร็จสิ้น
+created_at	DATETIME	-	-
+jobs  —  งานตรวจสอบ (จาก Booking หรือ Walk-in)
+Field	Datatype	Key	Relationship / คำอธิบาย
+job_id	VARCHAR(20)	PK	รูปแบบ TLYYMMDD-XXX
+booking_id	VARCHAR(20)	FK, Nullable	ว่างหากเป็น Walk-in โดยตรง
+customer_id	INT	FK	อ้างอิง customers
+branch_id	INT	FK	-
+source	ENUM	-	booking / walk-in
+product_category_id	INT	FK	อ้างอิง product_categories
+brand_id	INT	FK	อ้างอิง brands
+model	VARCHAR(100)	-	-
+color / material	VARCHAR(100)	-	-
+serial_number	VARCHAR(100)	-	ไม่แสดงในหน้า Verify สาธารณะ
+expert_id	INT	FK	อ้างอิง users (ผู้เชี่ยวชาญที่รับผิดชอบ)
+queue_no	VARCHAR(10)	-	-
+status	ENUM	-	รอเริ่มตรวจ/กำลังตรวจ/รอส่งอนุมัติ/เสร็จสิ้น
+result	ENUM	-	แท้ / ของปลอม / ไม่สามารถสรุปผลได้
+created_at / updated_at	DATETIME	-	-
+
+
+certificates  —  ใบรับรองความแท้
+Field	Datatype	Key	Relationship / คำอธิบาย
+certificate_id	VARCHAR(20)	PK	รูปแบบกำหนดตัวเลขตามแท็กที่ผลิตมา 
+job_id	VARCHAR(20)	FK	อ้างอิง jobs
+status	ENUM	-	รอตรวจสอบ / ออกใบแล้ว / ยกเลิก
+issue_date	DATE	-	-
+expire_date	DATE	-	issue_date + 6 เดือน
+qr_code_url	VARCHAR(255)	-	-
+revoked_reason	TEXT	-	กรอกเมื่อยกเลิก
+created_at	DATETIME	-	-
+photos  —  รูปภาพสินค้า
+Field	Datatype	Key	Relationship / คำอธิบาย
+photo_id	INT	PK	-
+job_id	VARCHAR(20)	FK	-
+photo_url	VARCHAR(255)	-	-
+stage	ENUM	-	ตอนรับงาน / ระหว่างตรวจสอบ / Certificate
+uploaded_at	DATETIME	-	-
+services  —  บริการและราคา
+Field	Datatype	Key	Relationship / คำอธิบาย
+service_id	INT	PK	-
+service_name	VARCHAR(100)	-	Authentication / Authentication+Certificate / Express Service
+price	DECIMAL(10,2)	-	-
+status	ENUM	-	active / inactive
+job_services  —  ความสัมพันธ์ Job กับบริการที่เลือก (Many-to-Many)
+Field	Datatype	Key	Relationship / คำอธิบาย
+job_id	VARCHAR(20)	FK	-
+service_id	INT	FK	-
+price_at_time	DECIMAL(10,2)	-	บันทึกราคา ณ เวลาขาย
+payments  —  การชำระเงิน
+Field	Datatype	Key	Relationship / คำอธิบาย
+payment_id	INT	PK	-
+job_id / booking_id	VARCHAR(20)	FK	-
+amount	DECIMAL(10,2)	-	-
+method	ENUM	-	เงินสด / บัตรเครดิต / โอนเงิน / QR PromptPay / เครดิตสมาชิก
+status	ENUM	-	รอชำระ / ชำระแล้ว / ชำระที่สาขา
+paid_at	DATETIME	-	-
+membership_tiers  —  ระดับสมาชิก
+Field	Datatype	Key	Relationship / คำอธิบาย
+tier_id	INT	PK	-
+tier_name	VARCHAR(50)	-	Silver/Platinum/Gold/Partner/Corporate
+fee	DECIMAL(10,2)	-	-
+initial_credit	DECIMAL(10,2)	-	-
+discount_percent	DECIMAL(5,2)	-	-
+point_multiplier	DECIMAL(5,2)	-	-
+booking_advance_days	INT	-	-
+duration_months	INT	-	-
+memberships  —  สมาชิกภาพของลูกค้า
+Field	Datatype	Key	Relationship / คำอธิบาย
+membership_id	INT	PK	-
+customer_id	INT	FK	-
+tier_id	INT	FK	-
+start_date / expire_date	DATE	-	-
+credit_balance	DECIMAL(10,2)	-	-
+points	INT	-	-
+status	ENUM	-	ใช้งานอยู่ / หมดอายุ / ระงับ
+credit_transactions  —  ประวัติการใช้/เติมเครดิต
+Field	Datatype	Key	Relationship / คำอธิบาย
+transaction_id	INT	PK	-
+membership_id	INT	FK	-
+type	ENUM	-	เติมเครดิต / ใช้เครดิต
+amount	DECIMAL(10,2)	-	-
+ref_job_id	VARCHAR(20)	FK, Nullable	-
+created_at	DATETIME	-	-
+brands  —  แบรนด์ที่รับตรวจสอบ
+Field	Datatype	Key	Relationship / คำอธิบาย
+brand_id	INT	PK	-
+brand_name	VARCHAR(100)	-	-
+logo_url	VARCHAR(255)	-	-
+status	ENUM	-	active / inactive
+product_categories  —  ประเภทสินค้า
+Field	Datatype	Key	Relationship / คำอธิบาย
+category_id	INT	PK	-
+category_name	VARCHAR(100)	-	Bag
+Accessory	Clothes	Shoes	watch 
+Eyewear		icon	VARCHAR(255)	-	-
+
+15. UX/UI Guideline
+แนวทางการออกแบบนี้เป็นมาตรฐานบังคับสำหรับทุกหน้าของทั้งเว็บไซต์สาธารณะและระบบหลังบ้าน อ้างอิงโดยตรงจากภาพ Mockup ที่แนบทั้งหมด
+15.1 Design Direction
+    • แนวทางการออกแบบ: Apple-inspired, Minimal, Luxury, Professional, Modern, Premium
+    • White Space: เว้นระยะห่างระหว่างองค์ประกอบให้มาก ไม่อัดแน่นข้อมูล
+    • Card: ใช้การ์ดเป็นหน่วยหลักในการจัดกลุ่มข้อมูล (KPI Card, Service Card, Membership Card ฯลฯ)
+    • Rounded Corner: มุมโค้งขนาดเล็ก-กลาง (8-16px) สม่ำเสมอทั้งระบบ
+    • Shadow: เงาบางเบา (Subtle Shadow) ใช้เพื่อสร้างมิติ ไม่ใช้เงาหนักหรือ Neumorphism
+    • ห้ามใช้สีทอง (Gold) ในองค์ประกอบ UI ใดๆ แม้ว่าเนื้อหาจะพูดถึงระดับ Gold Membership ก็ตาม (ให้ใช้สีเข้ม/ดำแทนสำหรับการ์ด Gold ตามที่เห็นใน Mockup Membership)
+15.2 Color Palette
+สี	การใช้งาน
+Black (#000000 - #111111)	พื้นหลังหลัก Header/Footer/Sidebar, ปุ่ม Primary, ข้อความหัวข้อ
+White (#FFFFFF)	พื้นหลังเนื้อหาหลัก, ข้อความบนพื้นดำ, ปุ่ม Secondary
+Gray Scale (#555555 / #999999 / #D9D9D9 / #F2F2F2)	ข้อความรอง, เส้นแบ่ง, พื้นหลังการ์ดสลับแถว, สถานะ Disabled
+Green (#1E7B34 หรือใกล้เคียง)	ใช้เฉพาะสถานะ Success เท่านั้น เช่น Authentic, ยืนยันแล้ว, ชำระเงินแล้ว
+Red (#B00020 หรือใกล้เคียง)	ใช้เฉพาะสถานะ Error/ยกเลิก เท่านั้น เช่น ของปลอม, ยกเลิกใบเซอร์, Fail
+Amber/Yellow (ใช้อย่างจำกัด)	สถานะรอดำเนินการ (รอการยืนยัน, รออนุมัติ, ใกล้หมดอายุ) — ใช้เฉพาะ Badge เล็กๆ
+15.3 Typography
+    • ใช้ Font ตระกูล Sans-serif เดียวกันทั้งระบบ (เช่น Inter, SF Pro, Helvetica Neue หรือใกล้เคียง) เพื่อความรู้สึกโมเดิร์นแบบ Apple
+    • หัวข้อหลัก (H1): ตัวหนา ตัวใหญ่ Letter-spacing กว้างเล็กน้อยสำหรับหัวข้อพาดหัว (เช่น TRUST LAB THAILAND บน Hero)
+    • ลำดับชั้นตัวอักษรชัดเจน: H1 > H2 > H3 > Body > Caption
+    • ข้อความภาษาไทยและอังกฤษต้องอ่านง่ายในขนาดเดียวกัน ตรวจสอบ Line-height ให้เหมาะกับสระ/วรรณยุกต์ภาษาไทย
+15.4 Component Guideline
+    • ปุ่ม Primary: พื้นดำ ตัวอักษรขาว มุมโค้งเล็กน้อย ใช้กับ Action หลักของหน้า (เช่น เสร็จสิ้น, สร้างงาน, Book Authentication)
+    • ปุ่ม Secondary/Outline: ขอบดำ พื้นขาว ใช้กับ Action รอง
+    • Badge สถานะ: พื้นสีอ่อนของสถานะ (เขียวอ่อน/แดงอ่อน/เหลืองอ่อน) ตัวอักษรสีเข้มตรงกัน มุมโค้งเต็ม (Pill Shape) ตามที่เห็นในทุก Mockup
+    • Table: หัวตารางพื้นเทาอ่อนหรือขาว ตัวหนา, แถวสลับสีอ่อนเพื่อการอ่านง่าย (Zebra Row) ตามที่เห็นใน Mockup
+    • Sidebar เมนู (Back Office): พื้นดำ ไอคอน+ข้อความสีเทาอ่อน, เมนูที่ Active พื้นสีเทาเข้ม/ขาวจาง+ตัวอักษรขาวเต็ม
+    • Form Input: ขอบบางสีเทาอ่อน มุมโค้ง มี Label ด้านบนช่องกรอกเสมอ, สถานะ Focus ขอบเข้มขึ้น
+    • Modal/Dialog: พื้นหลังขาว มุมโค้ง เงาเบา พร้อม Overlay สีดำโปร่งแสงด้านหลัง
+
+16. มาตรฐานการอธิบายทุกหน้า (Page Documentation Standard)
+ทุกหน้าที่ระบุในหัวข้อ 3-13 ของเอกสารนี้ ได้ถูกอธิบายตามมาตรฐานเดียวกันครบทุกหัวข้อดังต่อไปนี้ เพื่อให้ทีมพัฒนาและทีมประเมินราคาใช้เป็นเช็คลิสต์อ้างอิงได้ทันที:
+    13. วัตถุประสงค์ของหน้า (Purpose)
+    14. ผู้ใช้งานที่เกี่ยวข้อง (Users/Roles)
+    15. ข้อมูลที่ใช้ / แหล่งข้อมูล (Data Used)
+    16. โครงสร้าง Section ภายในหน้า
+    17. ปุ่มและ Action ทั้งหมด พร้อมผลลัพธ์เมื่อกด (Buttons & Navigation)
+    18. Validation ของทุกช่องกรอกข้อมูล
+    19. Business Rule ที่เกี่ยวข้อง
+    20. สถานะ Loading / Empty State / Error State
+    21. การรองรับ Responsive (Mobile / Desktop)
+    22. จุดที่ Admin สามารถแก้ไขเนื้อหาได้ผ่านระบบหลังบ้าน (Admin Editable Point)
+รายละเอียดครบทุกข้อข้างต้นของแต่ละหน้าถูกระบุไว้แล้วในหัวข้อที่ 3 ถึง 13 ตลอดทั้งเอกสารฉบับนี้ ไม่มีหน้าใดที่ขาดหายไปจาก Sitemap ในหัวข้อที่ 2
+
+17. Development Scope (MoSCoW)
+แบ่งขอบเขตงานเป็น 3 ระดับ เพื่อให้ทีมพัฒนาวางแผน Sprint ได้ง่ายขึ้น
+17.1 Must Have (จำเป็นต้องมีใน Phase 1 — ระบบใช้งานไม่ได้ถ้าขาด)
+    • เว็บไซต์สาธารณะ: Home, Services, Certificate Verify, Booking, Contact, 404
+    • ระบบ Booking ครบ Workflow (เลือกสาขา/วันที่/เวลา/บริการ → ชำระเงิน → ยืนยัน)
+    • ระบบ Walk-in (New Sale) ครบฟอร์ม
+    • ระบบ Authentication Checklist และการอนุมัติผลตรวจสอบ
+    • ระบบออก/จัดการ Certificate พร้อม QR Verify และ PDF
+    • Dashboard สรุปภาพรวม
+    • ระบบ Customer Management พื้นฐาน
+    • ระบบ Users & Permissions (4 Role)
+    • ฐานข้อมูลหลักทั้งหมดตามหัวข้อ 14
+17.2 Should Have (ควรมี — เพิ่มประสิทธิภาพการทำงาน แต่เปิดระบบได้โดยไม่มีก็ได้ในช่วงแรก)
+    • ระบบ Membership ครบ 5 ระดับ พร้อมเครดิตและคะแนนสะสม
+    • ระบบ Reports ครบทั้ง 5 ประเภท พร้อม Export Excel/PDF
+    • หน้า About, Authentication Process, Partner Program, Privacy Policy, Terms แบบเนื้อหาเต็ม (CMS แก้ไขได้)
+    • Queue Management แบบ Real-time (แสดงคิวสด หน้าจอรอ)
+    • ระบบแจ้งเตือนอัตโนมัติผ่าน Email/LINE (เทมเพลตคงที่)
+17.3 Future (เก็บไว้ทำใน Phase ถัดไป)
+    • เชื่อมต่อ Payment Gateway จริง และ LINE Official Account API แบบเต็มรูปแบบ
+    • แอปพลิเคชันมือถือ (iOS/Android)
+    • ระบบ AI ช่วยตรวจสอบสินค้าจากภาพถ่ายเบื้องต้น
+    • Partner Portal แบบมี Dashboard เฉพาะพาร์ทเนอร์
+    • ระบบ CRM/Marketing Automation และ Multi-language เต็มรูปแบบ
+    • ระบบวิเคราะห์ข้อมูลเชิงลึก (Advanced Analytics/BI Dashboard)
+
+
+
+
+
+
+ภาคผนวก A: ภาพ Mockup UX/UI อ้างอิง (Reference Mockups)
+ภาพต่อไปนี้เป็น Mockup ต้นแบบที่ทีมพัฒนาต้องยึดถือเป็นมาตรฐานหลักในการพัฒนา UI จริง ตามที่ระบุไว้ในหัวข้อ 1 และหัวข้อ 15 ของเอกสารฉบับนี้ ห้ามเปลี่ยนโครงสร้างหลักหรือสไตล์การออกแบบ เว้นแต่มีข้อเสนอที่ทำให้ UX ดีขึ้นอย่างชัดเจน โดยยังคงแนว Apple-inspired Minimal Luxury ของ TRUST LAB
+A.1 หน้า Home (Public Website)
+
+อ้างอิงหัวข้อ 3 — หน้า Home: Header, Hero Banner, Why TRUST LAB, Checkpoints, Process, Brands/Products, Reviews, Footer
+
+A.2 หน้า Certificate Verify (Public Website)
+
+อ้างอิงหัวข้อ 5 — ผลลัพธ์ Certificate Verify กรณี Authentic
+
+
+
+
+
+
+
+
+
+
+A.4 หน้า Booking Calendar (Back Office)
+
+อ้างอิงหัวข้อ 2.2 และ 4.4 — ภาพรวม Booking Calendar, KPI Cards, ตารางคิวรายผู้เชี่ยวชาญ
+
+A.5 หน้า Walk-in / New Sale (Back Office)
+
+อ้างอิงหัวข้อ 6 — ฟอร์ม Walk-in ครบ 5 Block: ข้อมูลลูกค้า, รายการตรวจสอบ, เลือกบริการ, สรุป/ชำระเงิน, ข้อมูลงาน
+
+A.5 หน้า Certificate Detail (Back Office)
+
+อ้างอิงหัวข้อ 9 — Certificate Detail, Preview ใบเซอร์, Timeline สถานะงาน, จัดการใบเซอร์
+Certificate Verify (Downlode pdf ) (รูปแบบข้อความอาจะมีปรับเล็กน้อย) 
+
+
+
+
+
+A.6 หน้า Membership (Back Office)
+
+อ้างอิงหัวข้อ 10 — ภาพรวมสมาชิก, การ์ดแพ็กเกจ 5 ระดับ, รายชื่อสมาชิก, รายละเอียดสมาชิก
